@@ -23,7 +23,7 @@ export function SiteHeader() {
       <div className="header-actions">
         <a href="/search" aria-label="Search"><Search /></a>
         <a href="/account" aria-label="Account"><UserRound /></a>
-        <a href="/cart" aria-label="Shopping bag"><ShoppingBag /><span className="cart-count">0</span></a>
+        <a href="/cart" aria-label="Shopping bag"><ShoppingBag /></a>
       </div>
     </header>
   )
