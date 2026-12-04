@@ -21,6 +21,8 @@ export interface Product {
   price: number
   currency: string
   image_url: string | null
+  scale: string | null
+  is_limited: boolean
   is_featured: boolean
   is_new_arrival: boolean
   stock_quantity: number
