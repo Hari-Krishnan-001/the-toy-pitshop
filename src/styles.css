@@ -283,3 +283,23 @@
  .footer-top{gap:12px}.footer-top h2{font-size:38px}
 }
 @media(max-width:390px){.header-actions{gap:9px}.header-actions svg{width:16px}.hero-showcase{height:480px;min-height:480px}.hero-showcase h1{font-size:51px}.offer-banner .button{max-width:115px;white-space:normal;text-align:center}}
+
+/* Compact hero/header sizing refinement */
+.site-header{height:58px;min-height:58px;padding-top:0;padding-bottom:0}
+.brand-lockup{font-size:17px}
+.car-mark{width:54px}
+.hero-showcase{height:390px;min-height:390px;max-height:390px;padding-top:0;padding-bottom:0}
+.hero-showcase-copy{max-width:450px;padding:18px 0}
+.hero-showcase h1{font-size:clamp(48px,5.2vw,70px);line-height:.9;margin:15px 0 16px;letter-spacing:-1px}
+.hero-showcase-copy>p{font-size:12px;line-height:1.55;max-width:360px}
+.hero-showcase .hero-actions{margin-top:19px}
+.hero-showcase .button{min-height:38px}
+.hero-video-caption{bottom:12px}
+@media(min-width:1200px){.hero-showcase{height:410px;min-height:410px;max-height:410px}}
+@media(max-width:760px){
+ .site-header{height:58px;min-height:58px}
+ .hero-showcase{height:420px;min-height:420px;max-height:420px;padding:0 5% 42px;align-items:flex-end}
+ .hero-showcase h1{font-size:clamp(46px,11vw,64px);margin:12px 0}
+ .hero-showcase-copy>p{font-size:11px}
+}
+@media(max-width:390px){.hero-showcase{height:400px;min-height:400px;max-height:400px}}
