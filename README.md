@@ -22,6 +22,13 @@ Build a cinematic, 3D-enhanced online store that feels like an automotive showro
 - Optional interactive product 3D viewers where suitable assets exist.
 - 3D must never compromise shopping, accessibility, or mobile performance.
 
+## Deployment direction
+- **Hosting and deployment:** Vercel.
+- **Source control:** this private GitHub repository, connected to the Vercel project.
+- **Database:** external database service, provider to be selected.
+- **Configuration:** database URLs and API credentials will be stored as Vercel Environment Variables, not committed to Git.
+- Separate Development, Preview, and Production configuration will be used where appropriate.
+
 ## Documentation
 - [Project overview](docs/PROJECT_OVERVIEW.md)
 - [Requirements](docs/REQUIREMENTS.md)
@@ -35,8 +42,8 @@ Build a cinematic, 3D-enhanced online store that feels like an automotive showro
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [Changelog](docs/CHANGELOG.md)
 
-## Important decisions still open
-No framework, language, database, authentication provider, payment gateway, shipping provider, hosting platform, or 3D library has been selected. These will be confirmed with the project owner before implementation. Payment methods and policies are not inferred from the visual references.
+## Decisions still open
+Vercel is the chosen deployment platform. The database provider, frontend framework, language, authentication provider, payment gateway, shipping provider, domain, and 3D library are not yet selected. Payment methods and policies will be confirmed with the project owner, not inferred from visual references.
 
 ## Working principles
 1. Confirm requirements before implementation.
@@ -45,4 +52,4 @@ No framework, language, database, authentication provider, payment gateway, ship
 4. Test critical flows and error states.
 5. Never commit secrets, API keys, customer data, or payment credentials.
 
-There is no runnable application yet. Development setup instructions will be added after the stack is selected.
+There is no runnable application yet. Development setup instructions will be added after the technology stack is selected.
