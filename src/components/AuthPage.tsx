@@ -7,6 +7,19 @@ import { sendPasswordReset, signInWithEmail, signInWithGoogle, signUpWithEmail, 
 
 type Mode = 'login' | 'signup' | 'forgot' | 'reset'
 
+function getPostAuthPath() {
+  const next = new URLSearchParams(window.location.search).get('next')
+  if (!next) return '/'
+  try {
+    const target = new URL(next, window.location.origin)
+    return target.origin === window.location.origin
+      ? `${target.pathname}${target.search}${target.hash}`
+      : '/'
+  } catch {
+    return '/'
+  }
+}
+
 export function AuthPage() {
   const path = window.location.pathname
   const [mode, setMode] = useState<Mode>(path === '/signup' ? 'signup' : path === '/reset-password' ? 'reset' : 'login')
@@ -37,8 +50,10 @@ export function AuthPage() {
     setMessage('')
     setError('')
     setPassword('')
-    if (next === 'signup') window.history.replaceState({}, '', '/signup')
-    else if (next === 'login') window.history.replaceState({}, '', '/login')
+    const returnTo = new URLSearchParams(window.location.search).get('next')
+    const suffix = returnTo ? `?next=${encodeURIComponent(returnTo)}` : ''
+    if (next === 'signup') window.history.replaceState({}, '', `/signup${suffix}`)
+    else if (next === 'login') window.history.replaceState({}, '', `/login${suffix}`)
     else if (next === 'reset') window.history.replaceState({}, '', '/reset-password')
   }
 
@@ -64,11 +79,11 @@ export function AuthPage() {
         if (authError) throw authError
         if (rememberEmail) localStorage.setItem('toy-pitshop-email', email.trim())
         else localStorage.removeItem('toy-pitshop-email')
-        window.location.assign('/')
+        window.location.assign(getPostAuthPath())
       } else if (mode === 'signup') {
         const { data, error: authError } = await signUpWithEmail(name.trim(), email.trim(), phone.trim(), password)
         if (authError) throw authError
-        if (data.session) window.location.assign('/')
+        if (data.session) window.location.assign(getPostAuthPath())
         else setMessage('Account created. Check your inbox to confirm your email, then sign in.')
       } else if (mode === 'forgot') {
         const { error: authError } = await sendPasswordReset(email.trim())
