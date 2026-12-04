@@ -169,11 +169,6 @@ export function AuthPage() {
 
             {(isForgot || isReset) && <button type="button" className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 text-sm font-medium text-zinc-300 transition hover:text-white" onClick={() => switchMode('login')}><ArrowLeft size={16} /> Back to sign in</button>}
 
-            <div className="mt-7 grid grid-cols-3 gap-2 border-t border-white/[0.08] pt-5">
-              <div className="flex flex-col items-center gap-1.5 text-center text-[11px] text-zinc-400"><LockKeyhole size={17} className="text-zinc-300" /><span>Secure checkout</span></div>
-              <div className="flex flex-col items-center gap-1.5 text-center text-[11px] text-zinc-400"><Truck size={17} className="text-zinc-300" /><span>Free shipping over ₹X</span></div>
-              <div className="flex flex-col items-center gap-1.5 text-center text-[11px] text-zinc-400"><RotateCcw size={17} className="text-zinc-300" /><span>Easy returns</span></div>
-            </div>
             <p className="mt-5 text-center text-[11px] leading-5 text-zinc-500">By continuing, you agree to The Toy Pitshop's account terms.</p>
             </div>
           </div>
