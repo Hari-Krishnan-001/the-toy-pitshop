@@ -113,3 +113,41 @@
   .auth-card .auth-divider{margin:8px 0!important}
   .auth-card>p:last-child{display:block!important;font-size:10px!important;margin-top:6px!important}
 }
+
+
+/* Compact, full-width authentication feedback: never becomes an accidental grid column. */
+.auth-form > .auth-feedback {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  animation: auth-feedback-in .18s ease-out both;
+}
+.auth-form > .auth-feedback-error {
+  color: #FCA5A5;
+  background: rgba(127, 29, 29, .22);
+  border-color: rgba(248, 113, 113, .22);
+}
+.auth-form > .auth-feedback-success {
+  color: #A7F3D0;
+  background: rgba(6, 78, 59, .24);
+  border-color: rgba(52, 211, 153, .2);
+}
+.auth-form > .auth-feedback svg { color: #6EE7B7; }
+@keyframes auth-feedback-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-form > .auth-feedback { animation: none; }
+}
