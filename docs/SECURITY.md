@@ -13,6 +13,12 @@
 - Avoid exposing personal data in URLs, logs, analytics, or errors.
 - Define privacy notice, consent, retention, export, and deletion workflows before launch.
 
+## Catalogue access
+- The initial Supabase catalogue tables have RLS enabled.
+- Anonymous and authenticated users can SELECT only active categories, brands, and products.
+- No public INSERT, UPDATE, or DELETE policies are created by the bootstrap SQL.
+- Catalogue administration must use authenticated staff authorization and least-privilege policies before write access is introduced.
+
 ## Commerce integrity
 - Recalculate prices, discounts, shipping, and totals on the server.
 - Validate stock and quantity before confirmation.
@@ -31,7 +37,8 @@
 
 ## Secrets and deployment configuration
 - Store database URLs, API keys, payment secrets, webhook secrets, and privileged service credentials in Vercel Environment Variables for the appropriate Development, Preview, and Production environments.
-- Keep privileged credentials server-only. Never expose them through browser code or public client-prefixed variables.
+- The browser may use only the Supabase project URL and publishable key.
+- Never expose the Supabase secret/service-role key through browser code or a `VITE_*` variable.
 - Keep local environment files ignored by Git. A committed example file may contain variable names and nonfunctional placeholders only.
 - Never commit environment files, API keys, private keys, service-role credentials, or gateway secrets.
 - Rotate credentials if they are accidentally exposed; removing a secret from a later commit does not make an exposed credential safe.
