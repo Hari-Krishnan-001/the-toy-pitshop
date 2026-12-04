@@ -67,3 +67,49 @@
 /* Final auth footer cleanup: remove trust badges, keep the account-terms notice. */
 .auth-card .grid.grid-cols-3 { display: none !important; }
 .auth-card > p:last-child { display: block !important; }
+
+
+/* Auth pages: remove the inner card scrollbar and keep the complete form visible. */
+.auth-card-scroll{
+  flex:0 0 auto!important;
+  min-height:0;
+  max-height:none!important;
+  overflow:visible!important;
+  overscroll-behavior:auto;
+  scrollbar-width:none!important;
+  padding-right:0!important;
+}
+.auth-card-scroll::-webkit-scrollbar{display:none!important;width:0!important}
+.auth-card{
+  height:auto!important;
+  min-height:0!important;
+  max-height:calc(100dvh - 64px)!important;
+  overflow:visible!important;
+}
+.auth-card .auth-intro{margin-bottom:12px!important}
+.auth-card .auth-segment{margin-bottom:12px!important}
+.auth-card .auth-form{row-gap:10px!important}
+.auth-card .auth-divider{margin:10px 0!important}
+.auth-card .auth-google-button{height:48px!important;min-height:48px!important}
+.auth-card .auth-primary-button{height:48px!important;min-height:48px!important}
+@media(max-height:800px) and (min-width:640px){
+  .auth-card{padding:20px!important}
+  .auth-intro>p:last-child{display:none!important}
+  .auth-intro{margin-bottom:8px!important}
+  .auth-segment{margin-bottom:8px!important}
+  .auth-form{row-gap:8px!important}
+  .auth-divider{margin:8px 0!important}
+  .auth-card>p:last-child{margin-top:6px!important}
+}
+@media(max-width:1023px){
+  .auth-card{max-height:88dvh!important;overflow:visible!important}
+  .auth-card-scroll{max-height:none!important;overflow:visible!important}
+}
+@media(max-width:639px){
+  .auth-card{max-height:88dvh!important;padding:16px 18px 14px!important}
+  .auth-card .auth-form-signup{row-gap:8px!important}
+  .auth-card .auth-intro{margin-bottom:8px!important}
+  .auth-card .auth-segment{margin-bottom:8px!important}
+  .auth-card .auth-divider{margin:8px 0!important}
+  .auth-card>p:last-child{display:block!important;font-size:10px!important;margin-top:6px!important}
+}
