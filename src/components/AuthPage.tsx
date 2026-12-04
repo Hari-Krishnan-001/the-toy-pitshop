@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Phone, UserRound } from 'lucide-react'
+import { ArrowLeft, AlertCircle, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Phone, UserRound, X } from 'lucide-react'
 import { AuthVideoBackground } from './AuthVideoBackground'
 import { GoogleIcon } from './GoogleIcon'
 import { sendPasswordReset, signInWithEmail, signInWithGoogle, signUpWithEmail, updatePassword } from '../lib/auth'
@@ -25,6 +25,12 @@ export function AuthPage() {
     const title = mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Reset password' : mode === 'reset' ? 'Choose a new password' : 'Welcome back'
     document.title = `${title} | The Toy Pitshop`
   }, [mode])
+
+  useEffect(() => {
+    if (!error && !message) return
+    const timeout = window.setTimeout(() => { setError(''); setMessage('') }, 6500)
+    return () => window.clearTimeout(timeout)
+  }, [error, message])
 
   function switchMode(next: Mode) {
     setMode(next)
@@ -75,7 +81,10 @@ export function AuthPage() {
         setMessage('Password updated successfully. You can now sign in.')
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+      const rawMessage = err instanceof Error ? err.message : 'Something went wrong. Please try again.'
+      setError(/rate limit|email rate limit/i.test(rawMessage)
+        ? 'Email confirmation limit reached. Please wait before requesting another email, or try Google sign-in.'
+        : rawMessage)
     } finally {
       setBusy(false)
     }
@@ -102,6 +111,13 @@ export function AuthPage() {
   return (
     <main className="auth-page relative isolate min-h-[100dvh] h-[100dvh] overflow-hidden bg-pit-950 font-sans text-white">
       <AuthVideoBackground />
+      {(error || message) && (
+        <div className={`auth-toast ${error ? 'auth-toast-error' : 'auth-toast-success'}`} role={error ? 'alert' : 'status'} aria-live={error ? 'assertive' : 'polite'}>
+          {error ? <AlertCircle size={19} /> : <CheckCircle2 size={19} />}
+          <span>{error || message}</span>
+          <button type="button" onClick={() => { setError(''); setMessage('') }} aria-label="Dismiss notification"><X size={17} /></button>
+        </div>
+      )}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[rgba(5,5,6,0.58)]" />
 
       <header className="absolute inset-x-0 top-0 z-20 flex items-center px-5 py-8 sm:px-8 lg:px-12">
@@ -151,8 +167,6 @@ export function AuthPage() {
 
               {!isSignup && !isForgot && !isReset && <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5"><label className="flex min-h-8 items-center gap-2 text-sm text-zinc-400"><input className="h-4 w-4 accent-brand-500" type="checkbox" checked={rememberEmail} onChange={e => setRememberEmail(e.target.checked)} /> Remember my email</label><button type="button" className="auth-forgot text-sm font-medium text-zinc-300 underline-offset-4 transition hover:text-white hover:underline" onClick={() => switchMode('forgot')}>Forgot password?</button></div>}
               {isSignup && <label className="flex items-start gap-2 pt-1 text-sm leading-5 text-zinc-400"><input className="mt-1 h-4 w-4 shrink-0 accent-brand-500" type="checkbox" checked={acceptedTerms} onChange={e => { setAcceptedTerms(e.target.checked); if (e.target.checked && error.startsWith('Please accept the Terms')) setError('') }} /> <span>I agree to the <span className="text-zinc-200 underline underline-offset-4">Terms</span> and <span className="text-zinc-200 underline underline-offset-4">Privacy Policy</span>.</span></label>}
-              {error && <p className="auth-feedback auth-feedback-error" role="alert">{error}</p>}
-              {message && <p className="auth-feedback auth-feedback-success" role="status"><CheckCircle2 className="shrink-0" size={17} /><span>{message}</span></p>}
               <button className="auth-primary-button inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-xl px-4 text-[15px] font-semibold text-white transition duration-150 disabled:cursor-wait disabled:opacity-65" type="submit" disabled={busy}>
                 {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" />}
                 {busy ? 'Please wait…' : isSignup ? 'Create account' : isForgot ? 'Send reset link' : isReset ? 'Update password' : 'Sign in'}
