@@ -151,3 +151,14 @@
 @media (prefers-reduced-motion: reduce) {
   .auth-form > .auth-feedback { animation: none; }
 }
+
+
+.auth-toast{position:fixed;z-index:100;top:max(20px,env(safe-area-inset-top));right:max(20px,env(safe-area-inset-right));display:flex;align-items:flex-start;gap:11px;width:min(410px,calc(100vw - 32px));padding:15px 14px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(17,18,22,.96);color:#F4F4F5;box-shadow:0 18px 55px rgba(0,0,0,.48);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:13px;font-weight:500;line-height:1.5;animation:auth-toast-in .22s ease-out both}
+.auth-toast>svg{flex:0 0 auto;margin-top:1px}.auth-toast>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.auth-toast>button{display:grid;flex:0 0 auto;width:27px;height:27px;place-items:center;margin:-4px -3px 0 0;border-radius:7px;color:#A1A1AA}
+.auth-toast>button:hover{background:rgba(255,255,255,.09);color:#fff}
+.auth-toast-error{border-color:rgba(248,113,113,.28)}.auth-toast-error>svg{color:#F87171}
+.auth-toast-success{border-color:rgba(52,211,153,.25)}.auth-toast-success>svg{color:#34D399}
+@keyframes auth-toast-in{from{opacity:0;transform:translate3d(12px,-5px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(max-width:639px){.auth-toast{top:max(12px,env(safe-area-inset-top));right:12px;width:calc(100vw - 24px)}}
+@media(prefers-reduced-motion:reduce){.auth-toast{animation:none}}
