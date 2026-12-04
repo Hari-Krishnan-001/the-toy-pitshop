@@ -7,7 +7,6 @@ A premium e-commerce experience for die-cast model cars, RC cars, and automotive
 ## Technology
 - React 19, Vite 7, and TypeScript.
 - Supabase PostgreSQL and browser client using a publishable key.
-- Framer Motion for restrained UI motion.
 - Lucide React icons.
 - Vercel deployment from this private GitHub repository.
 
@@ -16,19 +15,23 @@ A premium e-commerce experience for die-cast model cars, RC cars, and automotive
 2. Install dependencies with `npm install`.
 3. Copy `.env.example` to `.env.local`.
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
-5. Review and run `supabase/schema.sql` in the Supabase SQL Editor.
-6. Add real categories, brands, and products through an authorized workflow.
-7. Run `npm run dev`; verify with `npm run typecheck` and `npm run build`.
+5. Run `supabase/schema.sql` in the SQL Editor of a dedicated Toy Pitshop Supabase project.
+6. Run `supabase/seed.sql` to insert clearly labelled demo catalogue records (4 categories, 6 brands, 8 sample products).
+7. Set the Vercel environment variables and redeploy.
+8. Run `npm run dev`; verify with `npm run typecheck` and `npm run build`.
 
-No sample products, brands, categories, stock levels, or reviews are seeded in the repository. Empty database results are shown as empty states rather than fabricated catalogue content.
+The demo seed file contains sample product/catalogue records for preview only. Replace demo prices, stock and imagery with verified store data before accepting orders.
 
 ## Homepage
 - Responsive motorsport-inspired homepage with animated hero illustration.
 - Product, category, and brand sections read from Supabase.
 - Featured products and new arrivals are selected by database flags.
 - Loading and empty states; no fabricated product data.
-- Reduced-motion support and lazy-loaded catalogue images.
-- Supabase public read policies are limited to active catalogue records.
+- Reduced-motion support, responsive product cards, filter chips and hero slide controls.
+- Wishlist toggle and browser-local quick-add cart foundation.
+- Newsletter sign-up writes to `newsletter_subscribers` when Supabase is configured.
+- Raw database errors are logged to the console; visitors see friendly fallback copy.
+- Supabase public read policies are limited to active catalogue records; newsletter access is insert-only.
 
 ## Environment variables
 Set these in Vercel for the required environments:
@@ -49,10 +52,11 @@ Only the Supabase publishable key belongs in this browser application. Never add
 - [Security requirements](docs/SECURITY.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [Supabase catalogue bootstrap SQL](supabase/schema.sql)
+- [Demo catalogue seed SQL](supabase/seed.sql)
 
 ## Important implementation boundaries
 - This commit implements the homepage foundation only; links to future pages are navigation placeholders until those pages are built.
-- Newsletter subscription, cart, wishlist, authentication, checkout, payment, shipping, and administration are not yet wired.
+- Cart and wishlist are local browser foundations only; persistent customer accounts, checkout, payment, shipping, and administration are not yet wired.
 - The hero car is a lightweight vector illustration, not a retail product model or full 3D scene.
-- Review the SQL and apply it to Supabase manually; the repository commit does not modify the live database.
+- The SQL files are committed but have not been applied to a live database. No dedicated Toy Pitshop Supabase project is currently connected; do not reuse the CODE-ZERO or SYNAPSE projects.
 - Never commit secrets, API keys, customer data, or payment credentials.
