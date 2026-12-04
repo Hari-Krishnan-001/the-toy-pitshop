@@ -68,12 +68,12 @@ begin
   insert into public.profiles (id, full_name, phone, avatar_url)
   values (
     new.id,
-    nullif(pg_catalog.btrim(pg_catalog.coalesce(
+    nullif(pg_catalog.btrim(coalesce(
       new.raw_user_meta_data ->> 'full_name',
       new.raw_user_meta_data ->> 'name'
     )), ''),
     nullif(pg_catalog.btrim(new.raw_user_meta_data ->> 'phone'), ''),
-    nullif(pg_catalog.btrim(pg_catalog.coalesce(
+    nullif(pg_catalog.btrim(coalesce(
       new.raw_user_meta_data ->> 'avatar_url',
       new.raw_user_meta_data ->> 'picture'
     )), '')
@@ -96,12 +96,12 @@ create trigger on_auth_user_created_profile
 insert into public.profiles (id, full_name, phone, avatar_url)
 select
   u.id,
-  nullif(pg_catalog.btrim(pg_catalog.coalesce(
+  nullif(pg_catalog.btrim(coalesce(
     u.raw_user_meta_data ->> 'full_name',
     u.raw_user_meta_data ->> 'name'
   )), ''),
   nullif(pg_catalog.btrim(u.raw_user_meta_data ->> 'phone'), ''),
-  nullif(pg_catalog.btrim(pg_catalog.coalesce(
+  nullif(pg_catalog.btrim(coalesce(
     u.raw_user_meta_data ->> 'avatar_url',
     u.raw_user_meta_data ->> 'picture'
   )), '')
