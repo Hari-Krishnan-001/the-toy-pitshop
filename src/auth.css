@@ -187,3 +187,20 @@
 .phone-gate-privacy svg{color:#8DAB97}
 @media(max-width:520px){.phone-gate-card{padding:28px 22px;border-radius:20px}.phone-gate-description{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.phone-gate-card{animation:none}}
+
+
+/* Phone completion input: keep one focus ring on the wrapper, not a second ring on the input. */
+.phone-gate-input-wrap input:focus,
+.phone-gate-input-wrap input:focus-visible{
+  outline:none!important;
+  box-shadow:none!important;
+}
+.phone-gate-input-wrap input:-webkit-autofill,
+.phone-gate-input-wrap input:-webkit-autofill:hover,
+.phone-gate-input-wrap input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#fff;
+  caret-color:#fff;
+  -webkit-box-shadow:0 0 0 1000px #191a1f inset;
+  transition:background-color 9999s ease-out 0s;
+}
+.phone-gate-input-wrap input::selection{background:rgba(229,55,43,.35);color:#fff}
