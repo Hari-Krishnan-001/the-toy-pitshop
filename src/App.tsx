@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, CreditCard, Mail, PackageCheck, ShieldCheck, Truck, Zap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, CreditCard, Mail, PackageCheck, Truck } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import { SiteHeader } from './components/SiteHeader'
 import { SiteFooter } from './components/SiteFooter'
