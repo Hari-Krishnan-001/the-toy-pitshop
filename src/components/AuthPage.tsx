@@ -109,7 +109,7 @@ export function AuthPage() {
       <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
         <a href="/" className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500" aria-label="The Toy Pitshop home">
           <img src="/assets/login%20page%20logo.webp" alt="" className="h-10 w-auto max-w-[172px] object-contain" />
-          <span className="font-semibold tracking-tight text-white">The Toy <span className="text-zinc-400">Pitshop</span><small className="mt-1 block text-[9px] font-medium tracking-[0.16em] text-zinc-400">COLLECT THE THRILL</small></span>
+          
         </a>
         <a href="/" className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-zinc-300 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">
           <ArrowLeft size={15} /> <span>Back to shop</span>
@@ -129,7 +129,7 @@ export function AuthPage() {
         </section>
 
         <section className="w-full self-center lg:justify-self-end">
-          <div className="auth-card mx-auto w-full max-w-[440px] rounded-[20px] border border-white/10 bg-[rgba(12,12,14,0.6)] p-6 shadow-card backdrop-blur-[20px] sm:p-8 lg:p-9">
+          <div className="auth-card mx-auto w-full max-w-[880px] rounded-[20px] border border-white/10 bg-[rgba(12,12,14,0.6)] p-6 shadow-card backdrop-blur-[20px] sm:p-8 lg:p-9">
             <div className="auth-mobile-story mb-7 lg:hidden">
               <div className="mb-5 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-500" /> The collector's garage
@@ -156,10 +156,10 @@ export function AuthPage() {
               </div>
             )}
 
-            <form className="grid gap-4" onSubmit={handleSubmit} noValidate>
-              {isSignup && <label className="block"><span className={labelClass}>Full name</span><span className="relative block"><UserRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Your name" required /></span></label>}
+            <form className={`auth-form grid gap-4 ${isSignup ? "auth-form-signup" : ""}`} onSubmit={handleSubmit} noValidate>
+              {isSignup && <label className="block"><span className={labelClass}>Full name</span><span className="relative block"><UserRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Your Name" required /></span></label>}
               <label className="block"><span className={labelClass}>Email address</span><span className="relative block"><Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required /></span></label>
-              {isSignup && <label className="block"><span className={labelClass}>Phone number</span><span className="relative block"><Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 43210" required /></span></label>}
+              {isSignup && <label className="block"><span className={labelClass}>Phone number</span><span className="relative block"><Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Your phone number" required /></span></label>}
               {!isForgot && <label className="block"><span className={labelClass}>{isReset ? 'New password' : 'Password'}</span><span className="relative block"><LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type={showPassword ? 'text' : 'password'} autoComplete={isSignup || isReset ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" required minLength={8} /><button type="button" className="auth-eye absolute right-2 top-1/2 grid min-h-10 min-w-10 -translate-y-1/2 place-items-center rounded-lg text-zinc-400 transition hover:text-white" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>}
               {(isSignup || isReset) && <label className="block"><span className={labelClass}>Confirm password</span><span className="relative block"><LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Re-enter your password" required /></span></label>}
 
@@ -176,7 +176,7 @@ export function AuthPage() {
             {!isForgot && !isReset && <>
               <div className="my-6 flex items-center gap-3 text-xs text-zinc-500"><span className="h-px flex-1 bg-white/[0.09]" /><span>or</span><span className="h-px flex-1 bg-white/[0.09]" /></div>
               <button className="flex h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-white/[0.12] bg-white/[0.035] text-sm font-semibold text-zinc-100 transition hover:border-white/25 hover:bg-white/[0.07] disabled:cursor-wait disabled:opacity-60" type="button" onClick={handleGoogle} disabled={busy}>
-                <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.72-.06-1.41-.18-2.08H12v3.94h5.38a4.6 4.6 0 0 1-2 3.02v2.55h3.24c1.9-1.75 2.98-4.33 2.98-7.43Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.34l-3.24-2.55c-.9.6-2.04.96-3.38.96-2.6 0-4.8-1.76-5.6-4.12H3.05v2.63A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.95a6 6 0 0 1 0-3.9V7.42H3.05a10 10 0 0 0 0 9.16l3.35-2.63Z"/><path fill="#EA4335" d="M12 5.93c1.47 0 2.8.5 3.84 1.52l2.88-2.88A9.63 9.63 0 0 0 12 2a10 10 0 0 0-8.95 5.42L6.4 10.05c.8-2.36 3-4.12 5.6-4.12Z"/></svg>
+                <svg viewBox="0 0 48 48" className="h-6 w-6 shrink-0" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7V15.2H5.8a20 20 0 0 0 0 17.6l6.8-5.3Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9A19.7 19.7 0 0 0 24 4 20 20 0 0 0 5.8 15.2l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4Z"/></svg>
                 Continue with Google
               </button>
             </>}
