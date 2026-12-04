@@ -3,14 +3,14 @@
 Suggested sequence; dates and priorities are not committed.
 
 ## Phase 0 — Discovery
-Confirm brand assets, real inventory, delivery regions, currency, policies, tax/invoice needs, stack, database, hosting, payment, shipping, and 3D asset licensing.
+Confirm brand assets, real inventory, delivery regions, currency, policies, tax/invoice needs, stack, database provider, Vercel project setup, payment, shipping, and 3D asset licensing.
 
 **Exit:** decisions and acceptance criteria documented.
 
-## Phase 1 — Foundation
-Create app structure, environments, design tokens, shared components, routing, responsive shell, quality tooling, and deployment previews.
+## Phase 1 — Foundation and deployment
+Create app structure, connect the private GitHub repository to Vercel, configure local/Preview/Production environments, add design tokens, shared components, routing, responsive shell, quality tooling, and deployment previews. Establish safe environment-variable handling and a migration workflow for the chosen database.
 
-**Exit:** stable application shell and repeatable workflow.
+**Exit:** stable application shell, successful Vercel preview deployment, and repeatable development workflow.
 
 ## Phase 2 — Catalogue
 Build home, category, search, filter, sort, and product detail pages. Model category-specific specifications and optimize media.
@@ -38,6 +38,6 @@ Add navbar vehicle animation, hero/section motion, and product models where asse
 **Exit:** 3D enhances the experience without harming shopping.
 
 ## Phase 7 — Quality and launch
-Run functional, accessibility, responsive, security, and performance tests. Verify business policies, monitoring, backups, rollback, and production smoke tests.
+Run functional, accessibility, responsive, security, and performance tests. Verify business policies, Vercel production environment variables, database migrations/backups, payment/shipping integrations, monitoring, rollback, and production smoke tests.
 
 **Exit:** business owner approves launch readiness.
