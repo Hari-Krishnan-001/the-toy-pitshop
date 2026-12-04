@@ -46,3 +46,50 @@
  .auth-card .my-6{margin-top:16px;margin-bottom:16px}
 }
 @media(prefers-reduced-motion:reduce){.auth-card{animation:none}.auth-segment-thumb{transition:none}}
+
+/* Final viewport layout: the page root now carries .auth-page. */
+@media(min-width:1024px){
+ .auth-page>div.relative.mx-auto{height:100dvh;min-height:100dvh;padding-top:104px;padding-bottom:28px;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:48px}
+ .auth-story{transform:translateY(-104px);max-width:560px;padding:0 18px}
+ .auth-story h1{font-size:clamp(44px,3.5vw,52px);line-height:1.04}
+ .auth-story p{max-width:470px;font-size:15px;line-height:1.65}
+ .auth-card{padding:26px 30px}
+ .auth-intro{margin-bottom:16px!important}
+ .auth-intro h2{font-size:28px}
+ .auth-intro p{font-size:14px;line-height:1.45}
+ .auth-segment{margin-bottom:14px!important}
+ .auth-card .grid.gap-4{row-gap:12px}
+ .auth-card .my-6{margin-top:16px;margin-bottom:16px}
+ .auth-card .mt-7{margin-top:18px}
+ .auth-card>p:last-child{margin-top:12px}
+}
+@media(max-width:1023px){
+ .auth-page{height:100dvh;min-height:100dvh;overflow:hidden}
+ .auth-page>div.relative.mx-auto{height:100dvh;min-height:100dvh;overflow:hidden;align-items:flex-end;padding-top:76px;padding-bottom:12px}
+ .auth-card{max-height:calc(100dvh - 94px);overflow:hidden;padding:20px 22px}
+ .auth-mobile-story{display:none}
+ .auth-intro{margin-bottom:12px!important}
+ .auth-intro h2{font-size:25px}
+ .auth-intro p{font-size:13px;line-height:1.4;margin-top:5px}
+ .auth-segment{margin-bottom:12px!important}
+ .auth-segment button{min-height:38px}
+ .auth-card .grid.gap-4{row-gap:10px}
+ .auth-card label>span:first-child{margin-bottom:4px}
+ .auth-card .auth-input{height:44px!important}
+ .auth-card .my-6{margin-top:12px;margin-bottom:12px}
+ .auth-card .mt-7{margin-top:12px}
+ .auth-card>p:last-child{display:none}
+ .auth-card .grid.grid-cols-3{padding-top:12px;margin-top:12px}
+}
+@media(max-width:639px){
+ .auth-page header{padding:12px 14px}
+ .auth-page header img{height:30px;max-width:120px}
+ .auth-page header span{font-size:13px}
+ .auth-page>div.relative.mx-auto{padding:64px 10px 8px}
+ .auth-card{padding:18px 16px;max-height:calc(100dvh - 74px);border-radius:20px 20px 14px 14px}
+ .auth-intro h2{font-size:23px}
+ .auth-card .grid.grid-cols-3{gap:4px}
+ .auth-card .grid.grid-cols-3 span{font-size:10px}
+ .auth-card .my-6{margin-top:10px;margin-bottom:10px}
+ .auth-card .grid.gap-4{row-gap:8px}
+}
