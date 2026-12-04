@@ -162,3 +162,28 @@
 @keyframes auth-toast-in{from{opacity:0;transform:translate3d(12px,-5px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @media(max-width:639px){.auth-toast{top:max(12px,env(safe-area-inset-top));right:12px;width:calc(100vw - 24px)}}
 @media(prefers-reduced-motion:reduce){.auth-toast{animation:none}}
+
+
+/* Required mobile-number completion for first-time Google sign-ins. */
+.phone-gate-card{width:min(100%,460px);padding:38px;border:1px solid rgba(255,255,255,.12);border-radius:24px;background:rgba(17,18,22,.94);box-shadow:0 24px 80px rgba(0,0,0,.55);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);animation:auth-card-enter .35s ease-out both}
+.phone-gate-icon{display:grid;width:54px;height:54px;place-items:center;margin-bottom:25px;border:1px solid rgba(229,55,43,.35);border-radius:16px;background:rgba(229,55,43,.12);color:#F0645B}
+.phone-gate-eyebrow{margin:0 0 12px;color:#F0645B;font-size:10px;font-weight:700;letter-spacing:2px}
+.phone-gate-card h1{margin:0;color:#fff;font-size:clamp(32px,6vw,42px);font-weight:700;letter-spacing:-1.5px}
+.phone-gate-description{margin:12px 0 28px;color:#A1A1AA;font-size:14px;line-height:1.7}
+.phone-gate-form{display:grid;gap:10px}
+.phone-gate-form>label{color:#E4E4E7;font-size:13px;font-weight:600}
+.phone-gate-input-wrap{display:flex;height:54px;align-items:center;gap:12px;padding:0 15px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.055)}
+.phone-gate-input-wrap:focus-within{border-color:#E5372B;box-shadow:0 0 0 3px rgba(229,55,43,.16)}
+.phone-gate-input-wrap>span{padding-right:12px;border-right:1px solid rgba(255,255,255,.16);color:#D4D4D8;font-size:14px;font-weight:600}
+.phone-gate-input-wrap input{width:100%;height:100%;border:0;outline:0;background:transparent;color:#fff;font-size:16px}
+.phone-gate-input-wrap input::placeholder{color:#71717A}
+.phone-gate-form>small{color:#85858D;font-size:11px;line-height:1.5}
+.phone-gate-error{display:flex;align-items:flex-start;gap:8px;margin:5px 0;color:#FCA5A5;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.phone-gate-error svg{flex:0 0 auto;margin-top:1px}
+.phone-gate-submit{display:flex;width:100%;min-height:52px;align-items:center;justify-content:center;gap:9px;margin-top:12px;border-radius:12px!important;background:#E5372B!important;color:#fff!important;font-size:12px!important;font-weight:800!important;letter-spacing:1.2px;transition:background .2s,transform .2s}
+.phone-gate-submit:hover:not(:disabled){transform:translateY(-1px);background:#CF2F24!important}
+.phone-gate-submit:disabled{opacity:.65;cursor:wait}
+.phone-gate-privacy{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:25px;color:#777;font-size:11px}
+.phone-gate-privacy svg{color:#8DAB97}
+@media(max-width:520px){.phone-gate-card{padding:28px 22px;border-radius:20px}.phone-gate-description{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.phone-gate-card{animation:none}}
