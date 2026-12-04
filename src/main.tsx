@@ -1,7 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
-import { AuthPage } from './components/AuthPage'\nimport { AuthGate } from './components/AuthGate'
+import { AuthPage } from './components/AuthPage'
+import { AuthGate } from './components/AuthGate'
 import './styles.css'
 import './auth.css'
 
