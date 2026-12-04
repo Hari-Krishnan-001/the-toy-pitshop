@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
-import { AuthPage } from './AuthPage'
 
 type AuthGateProps = { children: ReactNode }
 
