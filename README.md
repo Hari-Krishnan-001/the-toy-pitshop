@@ -2,34 +2,42 @@
 
 A premium e-commerce experience for die-cast model cars, RC cars, and automotive collectibles.
 
-**Status:** Planning and documentation only. Application code has not started.
+**Status:** Homepage foundation implemented; catalogue data is Supabase-driven. Other storefront and commerce pages remain planned.
 
-## Vision
-Build a cinematic, 3D-enhanced online store that feels like an automotive showroom while remaining fast, accessible, responsive, and easy to shop.
+## Technology
+- React 19, Vite 7, and TypeScript.
+- Supabase PostgreSQL and browser client using a publishable key.
+- Framer Motion for restrained UI motion.
+- Lucide React icons.
+- Vercel deployment from this private GitHub repository.
 
-## Planned storefront
-- Home page with category promotions, featured products, brands, new arrivals, reviews, and newsletter.
-- Die-Cast catalogue with scale, brand, price, vehicle type, material, availability, and rating filters where data supports them.
-- RC Cars catalogue with type, scale, power, battery, speed, age group, brand, price, and RTR/kit filters where data supports them.
-- Product detail pages with gallery, specifications, stock, reviews, and purchase actions.
-- Search, wishlist, cart, checkout, order confirmation, customer accounts, order history, and tracking.
-- Protected administration for products, inventory, orders, and customers (scope to be confirmed).
+## Local development
+1. Install Node.js (current LTS).
+2. Install dependencies with `npm install`.
+3. Copy `.env.example` to `.env.local`.
+4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+5. Review and run `supabase/schema.sql` in the Supabase SQL Editor.
+6. Add real categories, brands, and products through an authorized workflow.
+7. Run `npm run dev`; verify with `npm run typecheck` and `npm run build`.
 
-## Experience direction
-- Black/charcoal surfaces, racing-red accents, restrained metallic highlights.
-- Automotive display typography and strong product imagery.
-- Animated vehicle motif in the navbar and purposeful motion throughout the site.
-- Optional interactive product 3D viewers where suitable assets exist.
-- 3D must never compromise shopping, accessibility, or mobile performance.
+No sample products, brands, categories, stock levels, or reviews are seeded in the repository. Empty database results are shown as empty states rather than fabricated catalogue content.
 
-## Deployment direction
-- **Hosting and deployment:** Vercel.
-- **Source control:** this private GitHub repository, connected to the Vercel project.
-- **Database:** external database service, provider to be selected.
-- **Configuration:** database URLs and API credentials will be stored as Vercel Environment Variables, not committed to Git.
-- Separate Development, Preview, and Production configuration will be used where appropriate.
+## Homepage
+- Responsive motorsport-inspired homepage with animated hero illustration.
+- Product, category, and brand sections read from Supabase.
+- Featured products and new arrivals are selected by database flags.
+- Loading and empty states; no fabricated product data.
+- Reduced-motion support and lazy-loaded catalogue images.
+- Supabase public read policies are limited to active catalogue records.
 
-## Documentation
+## Environment variables
+Set these in Vercel for the required environments:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Only the Supabase publishable key belongs in this browser application. Never add a Supabase secret/service-role key to a `VITE_` variable or commit it to Git.
+
+## Project documentation
 - [Project overview](docs/PROJECT_OVERVIEW.md)
 - [Requirements](docs/REQUIREMENTS.md)
 - [UI/UX guidelines](docs/UI_UX_GUIDELINES.md)
@@ -40,16 +48,11 @@ Build a cinematic, 3D-enhanced online store that feels like an automotive showro
 - [3D and animation guidelines](docs/3D_ANIMATION_GUIDELINES.md)
 - [Security requirements](docs/SECURITY.md)
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
-- [Changelog](docs/CHANGELOG.md)
+- [Supabase catalogue bootstrap SQL](supabase/schema.sql)
 
-## Decisions still open
-Vercel is the chosen deployment platform. The database provider, frontend framework, language, authentication provider, payment gateway, shipping provider, domain, and 3D library are not yet selected. Payment methods and policies will be confirmed with the project owner, not inferred from visual references.
-
-## Working principles
-1. Confirm requirements before implementation.
-2. Preserve existing working functionality.
-3. Keep business rules separate from presentation.
-4. Test critical flows and error states.
-5. Never commit secrets, API keys, customer data, or payment credentials.
-
-There is no runnable application yet. Development setup instructions will be added after the technology stack is selected.
+## Important implementation boundaries
+- This commit implements the homepage foundation only; links to future pages are navigation placeholders until those pages are built.
+- Newsletter subscription, cart, wishlist, authentication, checkout, payment, shipping, and administration are not yet wired.
+- The hero car is a lightweight vector illustration, not a retail product model or full 3D scene.
+- Review the SQL and apply it to Supabase manually; the repository commit does not modify the live database.
+- Never commit secrets, API keys, customer data, or payment credentials.
