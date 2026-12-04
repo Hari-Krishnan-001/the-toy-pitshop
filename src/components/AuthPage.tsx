@@ -102,7 +102,7 @@ export function AuthPage() {
   const labelClass = 'mb-2 block text-sm font-medium text-zinc-300'
 
   return (
-    <main className="relative isolate min-h-[100dvh] overflow-hidden bg-pit-950 h-[100dvh] font-sans text-white">
+    <main className="auth-page relative isolate min-h-[100dvh] h-[100dvh] overflow-hidden bg-pit-950 font-sans text-white">
       <AuthVideoBackground />
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[rgba(5,5,6,0.58)]" />
 
@@ -121,16 +121,16 @@ export function AuthPage() {
           <span className="mb-5 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-300">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-500" /> The collector's garage
           </span>
-          <h1 className="max-w-xl text-5xl font-semibold leading-[1.04] tracking-[-0.045em] text-white xl:text-[56px]">Collect the details.</h1>
+          <h1 className="max-w-xl text-[48px] font-semibold leading-[1.04] tracking-[-0.045em] text-white xl:text-[52px]">Collect the details.</h1>
           <p className="mt-5 max-w-md text-base leading-7 text-zinc-300">Discover the machines you love, keep your collection close, and find your next favourite.</p>
-          <div className="mt-10 flex items-center gap-3 text-sm text-zinc-400">
+          <div className="mt-7 flex items-center gap-3 text-sm text-zinc-400">
             <span className="h-px w-9 bg-brand-500" /> Made for the love of machines
           </div>
         </section>
 
         <section className="w-full self-center lg:justify-self-end">
           <div className="auth-card mx-auto w-full max-w-[440px] rounded-[20px] border border-white/10 bg-[rgba(12,12,14,0.6)] p-6 shadow-card backdrop-blur-[20px] sm:p-8 lg:p-9">
-            <div className="mb-7 lg:hidden">
+            <div className="auth-mobile-story mb-7 lg:hidden">
               <div className="mb-5 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand-500" /> The collector's garage
               </div>
@@ -138,7 +138,7 @@ export function AuthPage() {
               <p className="mt-2 text-sm leading-6 text-zinc-400">Your next favourite machine is closer than you think.</p>
             </div>
 
-            <div className="mb-7">
+            <div className="auth-intro mb-5">
               <p className="text-sm font-medium text-zinc-400">{isSignup ? 'Welcome to the garage' : isForgot || isReset ? 'Account recovery' : 'Welcome back'}</p>
               <h2 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.045em] text-white">
                 {isSignup ? 'Create your account' : isForgot ? 'Reset your password' : isReset ? 'Choose a new password' : 'Sign in'}
@@ -149,7 +149,7 @@ export function AuthPage() {
             </div>
 
             {!isForgot && !isReset && (
-              <div className="auth-segment mb-6 grid grid-cols-2 rounded-xl bg-white/[0.055] p-1" role="tablist" aria-label="Authentication mode">
+              <div className="auth-segment mb-4 grid grid-cols-2 rounded-xl bg-white/[0.055] p-1" role="tablist" aria-label="Authentication mode">
                 <span className={`auth-segment-thumb ${isSignup ? 'is-signup' : ''}`} aria-hidden="true" />
                 <button type="button" role="tab" aria-selected={!isSignup} className={`relative z-10 min-h-11 rounded-[10px] px-2 text-sm font-semibold transition-colors ${!isSignup ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'}`} onClick={() => switchMode('login')}>Sign in</button>
                 <button type="button" role="tab" aria-selected={isSignup} className={`relative z-10 min-h-11 rounded-[10px] px-2 text-sm font-semibold transition-colors ${isSignup ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'}`} onClick={() => switchMode('signup')}>Create account</button>
