@@ -74,8 +74,8 @@ export function AuthPage() {
       } else {
         const { error: authError } = await updatePassword(password)
         if (authError) throw authError
-        setMessage('Password updated successfully. You can now sign in.')
         switchMode('login')
+        setMessage('Password updated successfully. You can now sign in.')
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
