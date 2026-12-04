@@ -1,18 +1,33 @@
 # Website Architecture
 
-## Status
-Vercel is the chosen hosting and deployment platform. The database provider, framework, runtime, and other third-party services have not yet been selected.
+## Selected stack
+- **Frontend:** React 19, Vite 7, TypeScript.
+- **Database and catalogue API:** Supabase PostgreSQL and Supabase JS browser client.
+- **Motion:** Framer Motion with reduced-motion support.
+- **Icons:** Lucide React.
+- **Hosting/build/deployment:** Vercel.
+- **Source control:** private GitHub repository.
 
 ## Deployment model
-- **Source control:** private GitHub repository.
-- **Hosting/build/deployment:** Vercel, connected to the GitHub repository.
-- **Database:** external managed database service; provider TBD.
-- **Configuration:** database connection URLs and service credentials supplied through Vercel Environment Variables.
-- **Environments:** local development, Vercel Preview deployments, and Vercel Production deployment. Keep configuration and credentials appropriately separated.
+- GitHub is the source of truth.
+- Vercel imports the repository and creates Preview deployments for branches and Production deployments from the configured production branch.
+- Supabase is the managed PostgreSQL database and catalogue API.
+- Local development, Vercel Preview, and Vercel Production use environment-specific configuration.
 
-A deployment should not be considered production-ready until database connectivity, migrations, environment variables, access policies, and rollback procedures are verified.
+## Homepage data flow
+The homepage reads active categories, active brands, featured active products, and active new-arrival products from Supabase. Product and brand content is not seeded or fabricated in frontend code. When the database has no published records, the UI renders empty states. The browser uses only the Supabase project URL and publishable key; row-level security controls public catalogue reads.
 
-## Suggested logical boundaries
+## Environment variables
+Browser application variables:
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+Vite-prefixed values are included in the browser bundle and must never contain secrets. Supabase secret/service-role keys, payment credentials, webhook secrets, and other privileged credentials must remain server-side in a future server/API layer. Do not add them as `VITE_*` variables.
+
+## Supabase schema
+The initial catalogue bootstrap SQL is in `supabase/schema.sql`. It creates categories, brands, and products, enables RLS, and permits anonymous/authenticated SELECT only for active catalogue records. It intentionally creates no public write policies and inserts no demo records. Review the SQL and apply it to the intended Supabase project before expecting catalogue content.
+
+## Logical boundaries
 - Presentation: pages, layouts, reusable components, responsive behavior, accessibility.
 - Catalogue: products, categories, brands, specifications, search, filters, availability.
 - Customer: authentication, profile, addresses, wishlist.
@@ -22,19 +37,7 @@ A deployment should not be considered production-ready until database connectivi
 - Administration: protected catalogue, stock, order, promotion, and support operations.
 - Infrastructure: persistence, logs, monitoring, secrets, backups, deployment.
 
-## Environment variables
-The final variable names depend on the selected database, authentication, payment, and shipping providers. Expected categories may include:
-- Database connection URL(s).
-- Public client configuration values, only when explicitly designed to be browser-visible.
-- Server-only database credentials and service keys.
-- Authentication provider configuration.
-- Payment gateway server credentials and webhook verification secrets.
-- Shipping provider credentials.
-- Application base URL and environment-specific callback URLs.
-
-Use Vercel Project Settings > Environment Variables to configure values for Development, Preview, and Production as appropriate. Keep privileged values server-only; never expose secrets through client-prefixed variables or browser bundles. Local secrets belong in an ignored local environment file and must never be committed. A checked-in example file may contain names and safe placeholders only.
-
-## Suggested boundaries and trust rules
+## Trust boundaries
 - Browser state is not authoritative for prices, discounts, stock, shipping, or payment status.
 - Server recalculates totals using trusted data.
 - Payment and privileged database secrets stay server-side.
@@ -43,7 +46,7 @@ Use Vercel Project Settings > Environment Variables to configure values for Deve
 - Authorization is enforced server-side, not only by hiding UI.
 
 ## 3D boundary
-3D is progressive enhancement. The core store must remain usable if WebGL is unavailable, a model fails, or the device is underpowered. Load heavy rendering code and assets only when needed.
+The homepage hero currently uses a lightweight vector illustration. Full 3D scenes and product models remain progressive enhancements: load heavy code/assets on demand, preserve static fallbacks, and test mid-range mobile devices.
 
-## Decisions needed
-Frontend framework/language, backend/API, database/auth provider, media storage, payment/shipping providers, domain, analytics, and error monitoring.
+## Not yet implemented
+Authentication, cart persistence, wishlist, checkout, payments, shipping, newsletter subscription, admin, product/category routes, analytics, and error monitoring.
