@@ -22,7 +22,7 @@ export function ProductCard({ product }: { product: Product }) {
         <span className="product-open"><ArrowUpRight size={18} /></span>
       </a>
       <div className="product-info">
-        <div className="product-meta"><span>{product.brand?.name ?? product.category?.name ?? 'COLLECTOR SERIES'}</span><Heart size={16} /></div>
+        <div className="product-meta"><span>{product.brand?.name ?? product.category?.name}</span><Heart size={16} /></div>
         <h3><a href={`/products/${product.slug}`}>{product.name}</a></h3>
         <div className="product-bottom">
           <strong>{formatPrice(product.price, product.currency)}</strong>
