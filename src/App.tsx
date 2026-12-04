@@ -17,7 +17,6 @@ function EmptyState({ label }: { label: string }) {
 export default function App() {
   const { categories, featured, newArrivals, brands, loading, error } = useHomeData()
   const [activeFilter, setActiveFilter] = useState('All')
-  const [heroSlide, setHeroSlide] = useState(0)
   const [newsletterStatus, setNewsletterStatus] = useState('')
   const visibleFeatured = featured.filter(product => activeFilter === 'All' || (activeFilter === 'New' ? product.is_new_arrival : activeFilter === 'RC' ? product.category?.slug === 'rc-cars' : product.category?.slug === 'die-cast'))
   async function subscribe(event: React.FormEvent<HTMLFormElement>) {
