@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Gauge, PackageCheck, ShieldCheck, Truck } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Gauge, PackageCheck, Tags } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { SiteHeader } from './components/SiteHeader'
 import { SiteFooter } from './components/SiteFooter'
@@ -55,10 +55,10 @@ export default function App() {
         </section>
 
         <section className="trust-strip" aria-label="Store benefits">
-          <div><PackageCheck /><span><b>COLLECTOR FOCUSED</b><small>Curated for enthusiasts</small></span></div>
-          <div><ShieldCheck /><span><b>SECURE CHECKOUT</b><small>Protected shopping experience</small></span></div>
-          <div><Truck /><span><b>DELIVERY UPDATES</b><small>Order tracking when available</small></span></div>
+          <div><PackageCheck /><span><b>COLLECTOR FOCUSED</b><small>A home for model enthusiasts</small></span></div>
+          <div><Tags /><span><b>CURATED CATEGORIES</b><small>Explore the catalogue</small></span></div>
           <div><Gauge /><span><b>DETAIL OBSESSED</b><small>Every model has a story</small></span></div>
+          <div><BadgeCheck /><span><b>LIVE CATALOGUE</b><small>Published from our database</small></span></div>
         </section>
 
         <section className="content-section category-section" id="discover">
