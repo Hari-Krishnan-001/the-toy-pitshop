@@ -104,7 +104,7 @@ export function AuthPage() {
       <AuthVideoBackground />
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[rgba(5,5,6,0.58)]" />
 
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-8 sm:px-8 lg:px-12">
         <a href="/" className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500" aria-label="The Toy Pitshop home">
           <img src="/assets/login%20page%20logo.webp" alt="" className="h-10 w-auto max-w-[172px] object-contain" />
           
@@ -148,6 +148,7 @@ export function AuthPage() {
               </div>
             )}
 
+            <div className="auth-card-scroll">
             <form className={`auth-form grid gap-4 ${isSignup ? "auth-form-signup" : ""}`} onSubmit={handleSubmit} noValidate>
               {isSignup && <label className="block"><span className={labelClass}>Full name</span><span className="relative block"><UserRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Your Name" required /></span></label>}
               <label className="block"><span className={labelClass}>Email address</span><span className="relative block"><Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required /></span></label>
@@ -180,6 +181,7 @@ export function AuthPage() {
               <div className="flex flex-col items-center gap-1.5 text-center text-[11px] text-zinc-400"><RotateCcw size={17} className="text-zinc-300" /><span>Easy returns</span></div>
             </div>
             <p className="mt-5 text-center text-[11px] leading-5 text-zinc-500">By continuing, you agree to The Toy Pitshop's account terms.</p>
+            </div>
           </div>
         </section>
       </div>
