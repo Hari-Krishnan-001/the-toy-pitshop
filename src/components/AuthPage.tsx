@@ -9,7 +9,15 @@ type Mode = 'login' | 'signup' | 'forgot' | 'reset'
 
 function getPostAuthPath() {
   const next = new URLSearchParams(window.location.search).get('next')
-  return next && next.startsWith('/') && !next.startsWith('//') ? next : '/'
+  if (!next) return '/'
+  try {
+    const target = new URL(next, window.location.origin)
+    return target.origin === window.location.origin
+      ? `${target.pathname}${target.search}${target.hash}`
+      : '/'
+  } catch {
+    return '/'
+  }
 }
 
 export function AuthPage() {
