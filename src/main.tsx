@@ -1,10 +1,14 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
+import { AuthPage } from './components/AuthPage'
 import './styles.css'
+
+const path = window.location.pathname
+const isAuthRoute = path === '/login' || path === '/signup' || path === '/reset-password'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    {isAuthRoute ? <AuthPage /> : <App />}
   </React.StrictMode>,
 )
