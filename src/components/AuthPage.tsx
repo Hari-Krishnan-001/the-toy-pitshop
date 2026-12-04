@@ -104,14 +104,8 @@ export function AuthPage() {
       <AuthVideoBackground />
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[rgba(5,5,6,0.58)]" />
 
-      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-5 py-8 sm:px-8 lg:px-12">
-        <a href="/" className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500" aria-label="The Toy Pitshop home">
-          <img src="/assets/login%20page%20logo.webp" alt="" className="h-10 w-auto max-w-[172px] object-contain" />
-          
-        </a>
-        <a href="/" className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium text-zinc-300 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">
-          <ArrowLeft size={15} /> <span>Back to shop</span>
-        </a>
+      <header className="absolute inset-x-0 top-0 z-20 flex items-center px-5 py-8 sm:px-8 lg:px-12">
+        <img src="/assets/login%20page%20logo.webp" alt="The Toy Pitshop" className="h-10 w-auto max-w-[172px] object-contain" />
       </header>
 
       <div className="auth-layout relative mx-auto grid h-full min-h-[100dvh] max-w-[1600px] grid-cols-1 items-center gap-8 px-4 pb-6 pt-20 sm:px-8 lg:grid-cols-[minmax(0,1fr)_560px] lg:gap-12 lg:px-14 lg:py-20">
