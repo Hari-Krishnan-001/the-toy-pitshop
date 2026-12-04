@@ -1,5 +1,4 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Gauge, PackageCheck, Tags } from 'lucide-react'
-import { motion, useReducedMotion } from 'framer-motion'
 import { SiteHeader } from './components/SiteHeader'
 import { SiteFooter } from './components/SiteFooter'
 import { ProductCard } from './components/ProductCard'
@@ -15,7 +14,6 @@ function EmptyState({ label }: { label: string }) {
 
 export default function App() {
   const { categories, featured, newArrivals, brands, loading, error } = useHomeData()
-  const reduceMotion = useReducedMotion()
 
   return (
     <div className="app-shell">
@@ -26,13 +24,13 @@ export default function App() {
         <section className="hero">
           <div className="hero-grid" />
           <div className="hero-copy">
-            <motion.span className="eyebrow hero-eyebrow" initial={reduceMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .6 }}>THE COLLECTOR'S GARAGE</motion.span>
-            <motion.h1 initial={reduceMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .75, delay: .1 }}>SMALL SCALE.<br /><em>BIG</em> PASSION.</motion.h1>
-            <motion.p initial={reduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .65, delay: .2 }}>From iconic die-cast legends to high-performance RC machines. Find the next piece of your collection.</motion.p>
+            <span className="eyebrow hero-eyebrow hero-enter">THE COLLECTOR'S GARAGE</span>
+            <h1 className="hero-enter hero-enter-delay-1">SMALL SCALE.<br /><em>BIG</em> PASSION.</h1>
+            <p className="hero-enter hero-enter-delay-2">From iconic die-cast legends to high-performance RC machines. Find the next piece of your collection.</p>
             <div className="hero-actions"><a className="button button-primary" href="/category/die-cast">EXPLORE DIE-CAST <ArrowUpRight size={17} /></a><a className="button button-ghost" href="/category/rc-cars">DISCOVER RC CARS <ArrowRight size={17} /></a></div>
             <div className="hero-note"><span className="note-line" /> BUILT FOR THOSE WHO NEVER OUTGREW THE DRIVE</div>
           </div>
-          <motion.div className="hero-art" initial={reduceMotion ? false : { opacity: 0, x: 60, rotate: -4 }} animate={{ opacity: 1, x: 0, rotate: 0 }} transition={{ duration: 1, delay: .2 }}>
+          <div className="hero-art hero-enter hero-enter-delay-2">
             <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
             <div className="hero-number">01<span> / 02</span></div>
             <div className="hero-car">
@@ -49,7 +47,7 @@ export default function App() {
               </svg>
             </div>
             <div className="hero-art-caption"><span>THE ART OF THE DRIVE</span><span>EST. FOR ENTHUSIASTS</span></div>
-          </motion.div>
+          </div>
           <a className="scroll-cue" href="#discover"><ArrowDown size={16} /> SCROLL TO EXPLORE</a>
           <div className="hero-side-label">PIT LANE / 001</div>
         </section>
