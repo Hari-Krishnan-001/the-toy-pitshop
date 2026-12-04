@@ -1,19 +1,17 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Gauge, PackageCheck, Tags } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BadgeCheck, CreditCard, Mail, PackageCheck, ShieldCheck, Truck, Zap } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import { SiteHeader } from './components/SiteHeader'
 import { SiteFooter } from './components/SiteFooter'
 import { ProductCard } from './components/ProductCard'
 import { useHomeData } from './hooks/useHomeData'
 
-function SectionHeading({ kicker, title, link }: { kicker: string; title: string; link?: string }) {
-  return <div className="section-heading"><div><span className="eyebrow">{kicker}</span><h2>{title}</h2></div>{link && <a className="text-link" href={link}>VIEW ALL <ArrowUpRight size={17} /></a>}</div>
+function SectionHeading({ title, link }: { title: string; link?: string }) {
+  return <div className="section-heading"><h2>{title}</h2>{link && <a className="text-link" href={link}>VIEW ALL <ArrowUpRight size={15} /></a>}</div>
 }
-
 function EmptyState({ label }: { label: string }) {
   return <div className="empty-state"><span className="empty-icon">✳</span><p>{label}</p><small>New additions will appear here when published.</small></div>
 }
-
 export default function App() {
   const { categories, featured, newArrivals, brands, loading, error } = useHomeData()
   const [activeFilter, setActiveFilter] = useState('All')
@@ -29,79 +27,81 @@ export default function App() {
     else if (subscribeError) { console.error('[Toy Pitshop] Newsletter subscription failed:', subscribeError); setNewsletterStatus('We could not save your email right now. Please try again later.') }
     else { setNewsletterStatus('You are on the list. Watch this space!'); form.reset() }
   }
-
-  return (
-    <div className="app-shell">
-      <div className="announcement-bar"><span>MADE FOR THE LOVE OF MACHINES</span><span className="announcement-right"><BadgeCheck size={13} /> A COLLECTOR'S PIT LANE</span></div>
-      <SiteHeader />
-
-      <main>
-        <section className="hero hero-editorial">
-          <img
-            className="hero-editorial-image"
-            src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2200&q=90"
-            alt="A Porsche sports car photographed in dramatic natural light"
-            fetchPriority="high"
-          />
-          <div className="hero-editorial-shade" />
-          <div className="hero-editorial-content">
-            <span className="eyebrow hero-enter">THE COLLECTOR'S GARAGE · EST. FOR ENTHUSIASTS</span>
-            <h1 className="hero-enter hero-enter-delay-1">A PASSION<br />IN <em>EVERY</em><br />DETAIL.</h1>
-            <p className="hero-enter hero-enter-delay-2">Exceptional die-cast collectibles and RC machines. Discover the models that deserve a place in your collection.</p>
-            <div className="hero-actions hero-enter hero-enter-delay-2">
-              <a className="button button-primary" href="/category/die-cast">EXPLORE COLLECTION <ArrowUpRight size={17} /></a>
-              <a className="hero-editorial-link" href="/category/rc-cars">DISCOVER RC CARS <ArrowRight size={16} /></a>
-            </div>
-            <div className="hero-editorial-foot"><span>01 — THE ART OF COLLECTING</span><span>BUILT FOR THE LOVE OF MACHINES</span></div>
+  return <div className="app-shell">
+    <SiteHeader />
+    <main>
+      <section className="hero hero-showcase">
+        <video className="hero-video" autoPlay muted loop playsInline preload="metadata" aria-label="The Toy Pitshop homepage automotive showcase">
+          <source src="/assets/Homepage%20video.mp4" type="video/mp4" />
+        </video>
+        <div className="hero-video-shade" />
+        <div className="hero-showcase-copy">
+          <span className="hero-kicker">DIE-CAST&nbsp; · &nbsp;RC CARS&nbsp; · &nbsp;COLLECTIBLES</span>
+          <h1>FUEL YOUR<br /><em>COLLECTION</em></h1>
+          <p>Premium die-cast models and high-performance RC cars for collectors, enthusiasts and racers.</p>
+          <div className="hero-actions">
+            <a className="button button-primary" href="/category/die-cast">SHOP DIE-CAST <ArrowRight size={16} /></a>
+            <a className="button button-ghost" href="/category/rc-cars">◉ &nbsp; SHOP RC CARS <ArrowRight size={16} /></a>
           </div>
-          <a className="scroll-cue" href="#discover"><ArrowDown size={16} /> SCROLL TO EXPLORE</a>
-        </section>
+        </div>
+        <div className="hero-video-caption"><span>THE TOY PITSHOP</span><span>BUILT FOR THE LOVE OF MACHINES</span></div>
+      </section>
 
-        <section className="trust-strip" aria-label="Store benefits">
-          <div><PackageCheck /><span><b>COLLECTOR FOCUSED</b><small>A home for model enthusiasts</small></span></div>
-          <div><Tags /><span><b>CURATED CATEGORIES</b><small>Explore the catalogue</small></span></div>
-          <div><Gauge /><span><b>DETAIL OBSESSED</b><small>Every model has a story</small></span></div>
-          <div><BadgeCheck /><span><b>LIVE CATALOGUE</b><small>Published from our database</small></span></div>
-        </section>
+      <section className="home-category-grid" aria-label="Shop categories">
+        {loading ? <><div className="category-skeleton" /><div className="category-skeleton" /></> : categories.slice(0,2).map((category,index)=><a className="home-category-card" href={`/category/${category.slug}`} key={category.id}>
+          {category.image_url && <img src={category.image_url} alt="" loading="lazy" />}
+          <div className="home-category-shade" /><div className="home-category-copy"><h2>{index===0?'DIE-CAST':'RC CARS'}<em>{index===0?'MODEL CARS':'REMOTE CONTROL'}</em></h2><p>{category.description || (index===0?'Collector-grade scale models from top global brands.':'High-performance RC cars built for speed and control.')}</p><span className="button button-primary">EXPLORE {index===0?'DIE-CAST':'RC CARS'} <ArrowRight size={14}/></span></div>
+        </a>)}
+      </section>
 
-        <section className="content-section category-section" id="discover">
-          <SectionHeading kicker="PICK YOUR GRID" title="FIND YOUR MACHINE" />
-          {loading ? <div className="category-grid">{Array.from({ length: 2 }).map((_, i) => <div className="category-skeleton" key={i} />)}</div> : categories.length ? (
-            <div className="category-grid">{categories.map((category, index) => <a className="category-tile" href={`/category/${category.slug}`} key={category.id}>
-              {category.image_url && <img src={category.image_url} alt="" loading="lazy" />}
-              <div className="category-shade" /><span className="category-index">0{index + 1} / CATEGORY</span><div className="category-title"><h3>{category.name}</h3><p>{category.description}</p></div><span className="category-arrow"><ArrowUpRight /></span>
-            </a>)}</div>
-          ) : <EmptyState label="Categories are waiting in the garage." />}
-        </section>
+      <section className="home-section home-featured">
+        <SectionHeading title="▰ FEATURED PRODUCTS" link="/shop?filter=featured" />
+        <div className="filter-chips">{['All','Die-Cast','RC','New'].map(filter=><button key={filter} type="button" className={activeFilter===filter?'active':''} onClick={()=>setActiveFilter(filter)}>{filter}</button>)}</div>
+        {error && <p className="inline-notice">{error}</p>}
+        {loading?<div className="product-grid">{Array.from({length:6}).map((_,i)=><div className="product-skeleton" key={i}/>)}</div>:visibleFeatured.length?<div className="product-grid home-product-grid">{visibleFeatured.map(product=><ProductCard product={product} key={product.id}/>)}</div>:<EmptyState label="Featured products will appear here."/>}
+      </section>
 
-        <section className="content-section featured-section">
-          <SectionHeading kicker="THE PIT WALL PICKS" title="FEATURED MACHINES" link="/shop?filter=featured" /><div className="filter-chips">{["All","Die-Cast","RC","New"].map(filter => <button key={filter} type="button" className={activeFilter === filter ? "active" : ""} onClick={() => setActiveFilter(filter)}>{filter}</button>)}</div>
-          {error && <p className="inline-notice">{error}</p>}
-          {loading ? <div className="product-grid">{Array.from({ length: 4 }).map((_, i) => <div className="product-skeleton" key={i} />)}</div> : visibleFeatured.length ? <div className="product-grid">{visibleFeatured.map(product => <ProductCard product={product} key={product.id} />)}</div> : <div className="empty-product-grid"><b>YOUR NEXT FAVOURITE IS ON THE WAY</b><p>New machines are being added to the garage. Check back soon.</p></div>}
-        </section>
+      <section className="home-section home-brands">
+        <SectionHeading title="▰ SHOP BY BRAND" link="/brands"/>
+        {loading?<div className="brand-list"><span>LOADING BRANDS</span></div>:brands.length?<div className="brand-list">{brands.map(brand=><a href={`/brands/${brand.slug}`} key={brand.id}>{brand.logo_url?<img src={brand.logo_url} alt={brand.name} loading="lazy"/>:<span>{brand.name}</span>}</a>)}</div>:<EmptyState label="Brand partners will be listed here."/>}
+      </section>
 
-        <section className="manifesto">
-          <div className="manifesto-photo" role="img" aria-label="Collector model car display shelf"><span>THE COLLECTOR GARAGE</span></div>
-          <div><span className="eyebrow">MORE THAN A MINIATURE</span><h2>IT'S NOT ABOUT<br />THE <em>SIZE.</em><br />IT'S THE FEELING.</h2><p>A shelf can be a starting grid. A controller can be a steering wheel. This is a place for the details, the stories, and the joy of the drive.</p><a className="button button-primary" href="/about">GET TO KNOW US <ArrowUpRight size={17} /></a></div>
-          <div className="manifesto-stamp">PASSION<br />IN EVERY<br />DETAIL</div>
-        </section>
+      <section className="home-benefits">
+        <SectionHeading title="▰ WHY THE TOY PITSHOP"/>
+        <div className="benefit-grid">
+          <div><BadgeCheck/><span><b>Authentic Products</b><small>Genuine and original models from trusted brands.</small></span></div>
+          <div><Truck/><span><b>Fast Delivery</b><small>Careful shipping with safe and secure packaging.</small></span></div>
+          <div><CreditCard/><span><b>Secure Payment</b><small>Multiple payment options with complete security.</small></span></div>
+          <div><PackageCheck/><span><b>Easy Returns</b><small>Hassle-free support for your orders.</small></span></div>
+        </div>
+      </section>
 
-        <section className="content-section arrivals-section">
-          <SectionHeading kicker="FRESH OFF THE TRANSPORTER" title="JUST ARRIVED" link="/shop?filter=new" />
-          {loading ? <div className="product-grid">{Array.from({ length: 4 }).map((_, i) => <div className="product-skeleton" key={i} />)}</div> : newArrivals.length ? <div className="product-grid">{newArrivals.map(product => <ProductCard product={product} key={product.id} />)}</div> : <EmptyState label="The latest arrivals will roll in here." />}
-        </section>
+      <section className="home-section home-arrivals">
+        <SectionHeading title="▰ NEW ARRIVALS" link="/shop?filter=new"/>
+        {loading?<div className="product-grid">{Array.from({length:8}).map((_,i)=><div className="product-skeleton" key={i}/>)}</div>:newArrivals.length?<div className="product-grid home-product-grid">{newArrivals.map(product=><ProductCard product={product} key={product.id}/>)}</div>:<EmptyState label="New arrivals will appear here."/>}
+      </section>
 
-        <section className="brand-section">
-          <div className="brand-heading"><span className="eyebrow">THE NAMES THAT DRIVE US</span><h2>BUILT ON <em>LEGENDS.</em></h2></div>
-          {loading ? <div className="brand-list"><span>LOADING BRANDS</span></div> : brands.length ? <div className="brand-list">{brands.map(brand => <a href={`/brands/${brand.slug}`} key={brand.id}>{brand.logo_url ? <img src={brand.logo_url} alt={brand.name} loading="lazy" /> : <span>{brand.name}</span>}</a>)}</div> : <EmptyState label="Brand partners will be listed here." />}
-        </section>
+      <section className="offer-banner">
+        <div className="offer-checker" />
+        <div className="offer-copy"><span>LIMITED TIME OFFER</span><h2>UP TO <em>20% OFF</em></h2><p>ON SELECT DIE-CAST & RC CARS</p></div>
+        <div className="offer-car-mark">PIT<br/>LANE</div>
+        <a href="/shop" className="button button-primary">SHOP THE COLLECTION <ArrowRight size={15}/></a>
+      </section>
 
-        <section className="newsletter-section">
-          <div><span className="eyebrow">STAY IN THE FAST LANE</span><h2>THE GOOD STUFF.<br /><em>STRAIGHT TO YOU.</em></h2><p>New drops, collection highlights, and updates from the garage.</p></div>
-          <form className="newsletter-form" onSubmit={subscribe}><label htmlFor="newsletter-email">YOUR EMAIL ADDRESS</label><div><input id="newsletter-email" name="email" type="email" placeholder="you@example.com" required /><button type="submit" aria-label="Subscribe"><ArrowUpRight /></button></div><small aria-live="polite">{newsletterStatus || "Join the list for new drops and garage updates."}</small></form>
-        </section>
-      </main>
-      <SiteFooter />
-    </div>
-  )
+      <section className="home-reviews">
+        <SectionHeading title="▰ CUSTOMER REVIEWS"/>
+        <div className="review-grid">
+          <article><div className="review-person"><span>R</span><b>Collector community</b></div><div className="review-stars">★★★★★</div><p>Discover detailed die-cast models and RC cars made for enthusiasts and collectors.</p><small>THE TOY PITSHOP</small></article>
+          <article><div className="review-person"><span>A</span><b>Model enthusiasts</b></div><div className="review-stars">★★★★★</div><p>Explore a growing collection of iconic machines, scale models and hobby favourites.</p><small>THE TOY PITSHOP</small></article>
+          <article><div className="review-person"><span>M</span><b>RC fans</b></div><div className="review-stars">★★★★★</div><p>Find your next favourite model and bring a little more excitement to your collection.</p><small>THE TOY PITSHOP</small></article>
+        </div>
+      </section>
+
+      <section className="newsletter-section">
+        <div className="newsletter-title"><Mail/><div><h2>STAY IN THE <em>PIT LANE</em></h2><p>Get updates on new arrivals, exclusive deals and special offers.</p></div></div>
+        <form className="newsletter-form" onSubmit={subscribe}><div><input name="email" type="email" placeholder="Enter your email address" required/><button type="submit" aria-label="Subscribe"><ArrowRight/></button></div><small aria-live="polite">{newsletterStatus}</small></form>
+      </section>
+    </main>
+    <SiteFooter />
+  </div>
 }
