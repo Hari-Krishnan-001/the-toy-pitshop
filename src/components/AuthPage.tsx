@@ -14,7 +14,6 @@ export function AuthPage() {
   const [email, setEmail] = useState(() => localStorage.getItem('toy-pitshop-email') ?? '')
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberEmail, setRememberEmail] = useState(true)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
@@ -32,7 +31,6 @@ export function AuthPage() {
     setMessage('')
     setError('')
     setPassword('')
-    setConfirmPassword('')
     if (next === 'signup') window.history.replaceState({}, '', '/signup')
     else if (next === 'login') window.history.replaceState({}, '', '/login')
     else if (next === 'reset') window.history.replaceState({}, '', '/reset-password')
@@ -51,7 +49,6 @@ export function AuthPage() {
       setError('Enter your name and a valid phone number.'); return
     }
     if (mode === 'signup' && password.length < 8) { setError('Password must contain at least 8 characters.'); return }
-    if ((mode === 'signup' || mode === 'reset') && password !== confirmPassword) { setError('Passwords do not match.'); return }
     if (mode === 'signup' && !acceptedTerms) { setError('Please accept the Terms and Privacy Policy to continue.'); return }
 
     setBusy(true)
@@ -155,8 +152,7 @@ export function AuthPage() {
               {isSignup && <label className="block"><span className={labelClass}>Full name</span><span className="relative block"><UserRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Your Name" required /></span></label>}
               <label className="block"><span className={labelClass}>Email address</span><span className="relative block"><Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required /></span></label>
               {isSignup && <label className="block"><span className={labelClass}>Phone number</span><span className="relative block"><Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 43210" required /></span></label>}
-              {!isForgot && <label className="block"><span className={labelClass}>{isReset ? 'New password' : 'Password'}</span><span className="relative block"><LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type={showPassword ? 'text' : 'password'} autoComplete={isSignup || isReset ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" required minLength={8} /><button type="button" className="auth-eye absolute right-2 top-1/2 grid min-h-10 min-w-10 -translate-y-1/2 place-items-center rounded-lg text-zinc-400 transition hover:text-white" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>}
-              {(isSignup || isReset) && <label className="block"><span className={labelClass}>Confirm password</span><span className="relative block"><LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Re-enter your password" required /></span></label>}
+              {!isForgot && <label className="block"><span className={labelClass}>{isReset ? 'New password' : 'Password'}</span><span className="relative block"><LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type={showPassword ? 'text' : 'password'} autoComplete={isSignup || isReset ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 chars" required minLength={8} /><button type="button" className="auth-eye absolute right-2 top-1/2 grid min-h-10 min-w-10 -translate-y-1/2 place-items-center rounded-lg text-zinc-400 transition hover:text-white" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>}
 
               {!isSignup && !isForgot && !isReset && <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5"><label className="flex min-h-8 items-center gap-2 text-sm text-zinc-400"><input className="h-4 w-4 accent-brand-500" type="checkbox" checked={rememberEmail} onChange={e => setRememberEmail(e.target.checked)} /> Remember my email</label><button type="button" className="auth-forgot text-sm font-medium text-zinc-300 underline-offset-4 transition hover:text-white hover:underline" onClick={() => switchMode('forgot')}>Forgot password?</button></div>}
               {isSignup && <label className="flex items-start gap-2 pt-1 text-sm leading-5 text-zinc-400"><input className="mt-1 h-4 w-4 shrink-0 accent-brand-500" type="checkbox" checked={acceptedTerms} onChange={e => setAcceptedTerms(e.target.checked)} /> <span>I agree to the <a className="text-zinc-200 underline underline-offset-4 hover:text-white" href="/terms">Terms</a> and <a className="text-zinc-200 underline underline-offset-4 hover:text-white" href="/privacy">Privacy Policy</a>.</span></label>}
