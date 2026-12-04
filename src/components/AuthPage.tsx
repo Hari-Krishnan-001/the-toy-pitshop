@@ -117,7 +117,7 @@ export function AuthPage() {
       </header>
 
       <div className="relative mx-auto grid h-full min-h-[100dvh] max-w-[1440px] grid-cols-1 items-center gap-10 px-4 pb-8 pt-24 sm:px-8 lg:grid-cols-2 lg:gap-12 lg:px-12 lg:py-24">
-        <section className="hidden max-w-2xl self-center lg:block">
+        <section className="auth-story hidden max-w-2xl self-center lg:block">
           <span className="mb-5 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-300">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-500" /> The collector's garage
           </span>
