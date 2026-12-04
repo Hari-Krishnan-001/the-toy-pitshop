@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, LockKeyhole, Mail, Phone, Truck, RotateCcw, UserRound } from 'lucide-react'
 import { AuthVideoBackground } from './AuthVideoBackground'
+import { GoogleIcon } from './GoogleIcon'
 import { sendPasswordReset, signInWithEmail, signInWithGoogle, signUpWithEmail, updatePassword } from '../lib/auth'
 
 type Mode = 'login' | 'signup' | 'forgot' | 'reset'
@@ -116,12 +117,12 @@ export function AuthPage() {
         </a>
       </header>
 
-      <div className="relative mx-auto grid h-full min-h-[100dvh] max-w-[1440px] grid-cols-1 items-center gap-10 px-4 pb-8 pt-24 sm:px-8 lg:grid-cols-2 lg:gap-12 lg:px-12 lg:py-24">
+      <div className="auth-layout relative mx-auto grid h-full min-h-[100dvh] max-w-[1600px] grid-cols-1 items-center gap-8 px-4 pb-6 pt-20 sm:px-8 lg:grid-cols-[minmax(0,1fr)_560px] lg:gap-12 lg:px-14 lg:py-20">
         <section className="auth-story hidden max-w-2xl self-center lg:block">
           <span className="mb-5 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-300">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-500" /> The collector's garage
           </span>
-          <h1 className="max-w-xl text-[48px] font-semibold leading-[1.04] tracking-[-0.045em] text-white xl:text-[52px]">Collect the details.</h1>
+          <h1 className="max-w-xl text-[64px] font-bold leading-[1.02] tracking-[-0.045em] text-white">Collect the details.</h1>
           <p className="mt-5 max-w-md text-base leading-7 text-zinc-300">Discover the machines you love, keep your collection close, and find your next favourite.</p>
           <div className="mt-7 flex items-center gap-3 text-sm text-zinc-400">
             <span className="h-px w-9 bg-brand-500" /> Made for the love of machines
@@ -129,22 +130,16 @@ export function AuthPage() {
         </section>
 
         <section className="w-full self-center lg:justify-self-end">
-          <div className="auth-card mx-auto w-full max-w-[880px] rounded-[20px] border border-white/10 bg-[rgba(12,12,14,0.6)] p-6 shadow-card backdrop-blur-[20px] sm:p-8 lg:p-9">
-            <div className="auth-mobile-story mb-7 lg:hidden">
-              <div className="mb-5 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand-500" /> The collector's garage
-              </div>
-              <h1 className="text-3xl font-semibold tracking-[-0.04em] text-white">Collect the details.</h1>
-              <p className="mt-2 text-sm leading-6 text-zinc-400">Your next favourite machine is closer than you think.</p>
-            </div>
+          <div className="auth-card mx-auto w-full max-w-[560px] rounded-[28px] border border-white/10 bg-[rgba(12,12,14,0.6)] p-6 shadow-card backdrop-blur-[20px] sm:p-8 lg:p-9">
+            <div className="auth-mobile-story mb-4 lg:hidden"><h1 className="text-xl font-semibold tracking-tight text-white">Collect the details.</h1></div>
 
             <div className="auth-intro mb-5">
-              <p className="text-sm font-medium text-zinc-400">{isSignup ? 'Welcome to the garage' : isForgot || isReset ? 'Account recovery' : 'Welcome back'}</p>
+              <p className="text-sm font-medium text-zinc-400">{isSignup ? 'Join the garage' : isForgot || isReset ? 'Account recovery' : 'Welcome back'}</p>
               <h2 className="mt-2 text-[28px] font-semibold leading-tight tracking-[-0.045em] text-white">
-                {isSignup ? 'Create your account' : isForgot ? 'Reset your password' : isReset ? 'Choose a new password' : 'Sign in'}
+                {isSignup ? 'Create account' : isForgot ? 'Reset your password' : isReset ? 'Choose a new password' : 'Sign in'}
               </h2>
               <p className="mt-2 text-[15px] leading-6 text-zinc-400">
-                {isSignup ? 'Save your favourites and keep your collection in one place.' : isForgot ? 'We’ll send you a secure link to reset your password.' : isReset ? 'Choose a strong password for your account.' : 'Sign in to continue your collecting journey.'}
+                {isSignup ? 'Create your account to start your collection.' : isForgot ? 'We’ll send you a secure link to reset your password.' : isReset ? 'Choose a strong password for your account.' : 'Sign in to continue your collecting journey.'}
               </p>
             </div>
 
@@ -158,8 +153,8 @@ export function AuthPage() {
 
             <form className={`auth-form grid gap-4 ${isSignup ? "auth-form-signup" : ""}`} onSubmit={handleSubmit} noValidate>
               {isSignup && <label className="block"><span className={labelClass}>Full name</span><span className="relative block"><UserRound className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Your Name" required /></span></label>}
-              <label className="block"><span className={labelClass}>Email address</span><span className="relative block"><Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required /></span></label>
-              {isSignup && <label className="block"><span className={labelClass}>Phone number</span><span className="relative block"><Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Your phone number" required /></span></label>}
+              <label className="block"><span className={labelClass}>Email address</span><span className="relative block"><Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required /></span></label>
+              {isSignup && <label className="block"><span className={labelClass}>Phone number</span><span className="relative block"><Phone className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="+91 98765 43210" required /></span></label>}
               {!isForgot && <label className="block"><span className={labelClass}>{isReset ? 'New password' : 'Password'}</span><span className="relative block"><LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type={showPassword ? 'text' : 'password'} autoComplete={isSignup || isReset ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" required minLength={8} /><button type="button" className="auth-eye absolute right-2 top-1/2 grid min-h-10 min-w-10 -translate-y-1/2 place-items-center rounded-lg text-zinc-400 transition hover:text-white" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>}
               {(isSignup || isReset) && <label className="block"><span className={labelClass}>Confirm password</span><span className="relative block"><LockKeyhole className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" size={17} /><input className={inputClass} type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Re-enter your password" required /></span></label>}
 
@@ -176,7 +171,7 @@ export function AuthPage() {
             {!isForgot && !isReset && <>
               <div className="my-6 flex items-center gap-3 text-xs text-zinc-500"><span className="h-px flex-1 bg-white/[0.09]" /><span>or</span><span className="h-px flex-1 bg-white/[0.09]" /></div>
               <button className="flex h-[52px] w-full items-center justify-center gap-3 rounded-xl border border-white/[0.12] bg-white/[0.035] text-sm font-semibold text-zinc-100 transition hover:border-white/25 hover:bg-white/[0.07] disabled:cursor-wait disabled:opacity-60" type="button" onClick={handleGoogle} disabled={busy}>
-                <svg viewBox="0 0 48 48" className="h-6 w-6 shrink-0" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.5a12 12 0 0 1 0-7V15.2H5.8a20 20 0 0 0 0 17.6l6.8-5.3Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.9-5.9A19.7 19.7 0 0 0 24 4 20 20 0 0 0 5.8 15.2l6.8 5.3c1.6-4.8 6.1-8.4 11.4-8.4Z"/></svg>
+                <GoogleIcon />
                 Continue with Google
               </button>
             </>}
