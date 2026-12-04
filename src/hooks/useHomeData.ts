@@ -28,18 +28,19 @@ export function useHomeData() {
 
     async function load() {
       if (!isSupabaseConfigured || !supabase) {
-        setData({ ...initialState, loading: false, error: 'Supabase is not configured yet.' })
+        setData({ ...initialState, loading: false, error: null })
         return
       }
 
       const [categoriesResult, featuredResult, arrivalsResult, brandsResult] = await Promise.all([
         supabase.from('categories').select('id,name,slug,description,image_url').eq('is_active', true).order('display_order').limit(6),
-        supabase.from('products').select('id,name,slug,short_description,price,currency,image_url,is_featured,is_new_arrival,stock_quantity,brand:brands(name),category:categories(name,slug)').eq('is_active', true).eq('is_featured', true).order('created_at', { ascending: false }).limit(8),
+        supabase.from('products').select('id,name,slug,short_description,price,currency,image_url,scale,is_limited,is_featured,is_new_arrival,stock_quantity,brand:brands(name),category:categories(name,slug)').eq('is_active', true).eq('is_featured', true).order('created_at', { ascending: false }).limit(8),
         supabase.from('products').select('id,name,slug,short_description,price,currency,image_url,is_featured,is_new_arrival,stock_quantity,brand:brands(name),category:categories(name,slug)').eq('is_active', true).eq('is_new_arrival', true).order('created_at', { ascending: false }).limit(4),
         supabase.from('brands').select('id,name,slug,logo_url').eq('is_active', true).order('name').limit(12),
       ])
 
       const firstError = categoriesResult.error ?? featuredResult.error ?? arrivalsResult.error ?? brandsResult.error
+      if (firstError) console.error('[Toy Pitshop] Homepage catalogue request failed:', firstError)
 
       if (!active) return
       setData({
@@ -48,7 +49,7 @@ export function useHomeData() {
         newArrivals: (arrivalsResult.data ?? []) as unknown as Product[],
         brands: brandsResult.data ?? [],
         loading: false,
-        error: firstError?.message ?? null,
+        error: firstError ? 'Some catalogue details are temporarily unavailable.' : null,
       })
     }
 
