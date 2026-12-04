@@ -166,7 +166,7 @@ export function AuthPage() {
             </form>
 
             {!isForgot && !isReset && <>
-              <div className="auth-divider my-6 flex items-center gap-3 text-xs text-zinc-500"><span className="h-px flex-1 bg-white/[0.09]" /><span>or</span><span className="h-px flex-1 bg-white/[0.09]" /></div>
+              <div className="auth-divider"><span>or</span></div>
               <button className="auth-google-button disabled:cursor-wait disabled:opacity-60" type="button" onClick={handleGoogle} disabled={busy}>
                 <GoogleIcon />
                 Continue with Google
