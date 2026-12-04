@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, UserRound, Phone, CheckCircle2 } from 'lucide-react'
 import { CarMark } from './CarMark'
 import { AuthVideoBackground } from './AuthVideoBackground'
