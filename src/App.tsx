@@ -37,35 +37,25 @@ export default function App() {
       <SiteHeader />
 
       <main>
-        <section className="hero">
-          <div className="hero-grid" />
-          <div className="hero-copy">
-            <span className="eyebrow hero-eyebrow hero-enter">THE COLLECTOR'S GARAGE</span>
-            <h1 className="hero-enter hero-enter-delay-1">SMALL SCALE.<br /><em>BIG</em> PASSION.</h1>
-            <p className="hero-enter hero-enter-delay-2">From iconic die-cast legends to high-performance RC machines. Find the next piece of your collection.</p>
-            <div className="hero-actions"><a className="button button-primary" href="/category/die-cast">EXPLORE DIE-CAST <ArrowUpRight size={17} /></a><a className="button button-ghost" href="/category/rc-cars">DISCOVER RC CARS <ArrowRight size={17} /></a></div>
-            <div className="hero-note"><span className="note-line" /> BUILT FOR THOSE WHO NEVER OUTGREW THE DRIVE</div>
-          </div>
-          <div className="hero-art hero-enter hero-enter-delay-2">
-            <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
-            <div className="hero-number">0{heroSlide + 1}<span> / 02</span></div>
-            <div className="hero-car">
-              <div className="car-glow" />
-              <svg viewBox="0 0 720 300" role="img" aria-label="Stylized sports car illustration">
-                <defs><linearGradient id="body" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#f45a50"/><stop offset=".5" stopColor="#b91f24"/><stop offset="1" stopColor="#541015"/></linearGradient><linearGradient id="glass" x1="0" x2="1"><stop stopColor="#a8c3cc"/><stop offset="1" stopColor="#1b2930"/></linearGradient></defs>
-                <path d="M72 194 120 160l82-18 87-76c18-16 39-23 68-23h92c31 0 56 13 79 39l60 67 48 19c18 7 27 19 27 36v25H53v-17c0-10 6-16 19-18Z" fill="url(#body)" stroke="#ff8b80" strokeWidth="3"/>
-                <path d="m309 79-78 66h127V59h-12c-15 0-27 6-37 20Zm66-20v86h190l-49-55c-14-19-29-31-54-31h-87Z" fill="url(#glass)" stroke="#f2a29b" strokeWidth="3"/>
-                <path d="m125 165 80-14h357l65 23-35 8H105Z" fill="#f36b60" opacity=".45"/>
-                <path d="M72 198h67m477 0h55" stroke="#fff1dd" strokeWidth="7" strokeLinecap="round"/><path d="M70 215h570" stroke="#27090b" strokeWidth="9"/>
-                <circle cx="190" cy="221" r="47" fill="#090909" stroke="#aaa" strokeWidth="7"/><circle cx="190" cy="221" r="22" fill="#424242" stroke="#d9d9d9" strokeWidth="5"/><circle cx="530" cy="221" r="47" fill="#090909" stroke="#aaa" strokeWidth="7"/><circle cx="530" cy="221" r="22" fill="#424242" stroke="#d9d9d9" strokeWidth="5"/>
-                <path d="M190 199v44m-22-22h44m318-22v44m-22-22h44" stroke="#888" strokeWidth="4"/>
-                <path d="m102 185 41-9m470 9 31 9" stroke="#fff" strokeWidth="4" opacity=".6"/>
-              </svg>
+        <section className="hero hero-editorial">
+          <img
+            className="hero-editorial-image"
+            src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2200&q=90"
+            alt="A Porsche sports car photographed in dramatic natural light"
+            fetchPriority="high"
+          />
+          <div className="hero-editorial-shade" />
+          <div className="hero-editorial-content">
+            <span className="eyebrow hero-enter">THE COLLECTOR'S GARAGE · EST. FOR ENTHUSIASTS</span>
+            <h1 className="hero-enter hero-enter-delay-1">A PASSION<br />IN <em>EVERY</em><br />DETAIL.</h1>
+            <p className="hero-enter hero-enter-delay-2">Exceptional die-cast collectibles and RC machines. Discover the models that deserve a place in your collection.</p>
+            <div className="hero-actions hero-enter hero-enter-delay-2">
+              <a className="button button-primary" href="/category/die-cast">EXPLORE COLLECTION <ArrowUpRight size={17} /></a>
+              <a className="hero-editorial-link" href="/category/rc-cars">DISCOVER RC CARS <ArrowRight size={16} /></a>
             </div>
-            <div className="hero-art-caption"><span>THE ART OF THE DRIVE</span><span>EST. FOR ENTHUSIASTS</span></div><div className="hero-slider">{[0,1].map(index => <button key={index} type="button" className={heroSlide === index ? "is-active" : ""} aria-label={index === 0 ? "Die-cast slide" : "RC cars slide"} onClick={() => setHeroSlide(index)} />)}</div>
+            <div className="hero-editorial-foot"><span>01 — THE ART OF COLLECTING</span><span>BUILT FOR THE LOVE OF MACHINES</span></div>
           </div>
           <a className="scroll-cue" href="#discover"><ArrowDown size={16} /> SCROLL TO EXPLORE</a>
-          <div className="hero-side-label">PIT LANE / 001</div>
         </section>
 
         <section className="trust-strip" aria-label="Store benefits">
