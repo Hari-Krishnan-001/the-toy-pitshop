@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, ArrowUpRight, BadgeCheck, CreditCard, Mail, PackageCheck, Truck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import { SiteHeader } from './components/SiteHeader'
 import { HeroShowcase } from './components/HeroShowcase'
@@ -41,15 +41,6 @@ export default function App() {
         </a>)}
       </section>
 
-      <section className="home-benefits">
-        <SectionHeading title="▰ WHY THE TOY PITSHOP"/>
-        <div className="benefit-grid">
-          <div><BadgeCheck/><span><b>Authentic Products</b><small>Genuine and original models from trusted brands.</small></span></div>
-          <div><Truck/><span><b>Fast Delivery</b><small>Careful shipping with safe and secure packaging.</small></span></div>
-          <div><CreditCard/><span><b>Secure Payment</b><small>Multiple payment options with complete security.</small></span></div>
-          <div><PackageCheck/><span><b>Easy Returns</b><small>Hassle-free support for your orders.</small></span></div>
-        </div>
-      </section>
 
       <section className="home-section home-arrivals">
         <SectionHeading title="▰ NEW ARRIVALS" link="/shop?filter=new"/>
