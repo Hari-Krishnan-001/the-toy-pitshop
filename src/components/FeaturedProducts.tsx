@@ -162,14 +162,14 @@ function SkeletonCard() {
   return <div className="featured-skeleton" aria-hidden="true"><div className="featured-skeleton__image" /><div className="featured-skeleton__line" /><div className="featured-skeleton__line featured-skeleton__line--short" /><div className="featured-skeleton__price" /></div>
 }
 
-export function FeaturedProducts({ products, loading, error }: {
+export function FeaturedProducts({ products, loading, error, demoMode }: {
   products: Product[]
   loading: boolean
   error: string | null
+  demoMode: boolean
 }) {
   const { sectionRef, visible } = useSectionReveal()
   const [activeFilter, setActiveFilter] = useState<Filter>('ALL')
-  const [wishlistVersion, setWishlistVersion] = useState(0)
   const [toast, setToast] = useState('')
   const [filtering, setFiltering] = useState(false)
   const [displayed, setDisplayed] = useState<FeaturedProduct[]>([])
@@ -182,9 +182,7 @@ export function FeaturedProducts({ products, loading, error }: {
         .slice(0, 8)
         .map(mapFeaturedProduct)
     }
-    return products.length === 0 && !loading && !error && !products.length
-      ? featuredProductSamples
-      : []
+    return demoMode ? featuredProductSamples : []
   }, [products, loading, error])
 
   const filteredProducts = useMemo(() => catalogue.filter(product => {
@@ -263,7 +261,6 @@ export function FeaturedProducts({ products, loading, error }: {
       )}
 
       <div className={`featured-products__toast ${toast ? 'is-visible' : ''}`} role="status" aria-live="polite">{toast || 'Added to cart'}</div>
-      <span className="featured-products__wishlist-sync" hidden>{wishlistVersion}</span>
     </section>
   )
 }
