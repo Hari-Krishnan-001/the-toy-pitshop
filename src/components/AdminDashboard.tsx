@@ -67,7 +67,7 @@ export function AdminDashboard() {
       client.from('orders').select('total').eq('payment_status', 'paid').gte('created_at', new Date(Date.now() - 30 * 86400000).toISOString()),
       client.from('products')
         .select('id,name,sku,price,stock,images,created_at')
-        .lte('stock', 5).order('stock_quantity', { ascending: true }).limit(6),
+        .lte('stock', 5).order('stock', { ascending: true }).limit(6),
       client.from('products')
         .select('id,name,sku,price,stock,images,created_at')
         .order('created_at', { ascending: false }).limit(6),
@@ -222,7 +222,7 @@ export function AdminDashboard() {
             {loading ? <div className="admin-table-state">Loading inventory…</div> : data.lowStock.length === 0 ? (
               <div className="admin-empty"><CheckCircle2 size={21} /><div><b>Inventory looks healthy</b><p>No products are currently at or below their low-stock limit.</p></div></div>
             ) : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>PRICE</th><th>AVAILABLE</th><th>STATUS</th></tr></thead><tbody>
-              {data.lowStock.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.images?.[0] ? <img src={product.images[0]} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td><b>{product.stock}</b></td><td><span className={product.stock_quantity === 0 ? 'admin-stock-badge out' : 'admin-stock-badge low'}>{product.stock_quantity === 0 ? 'OUT OF STOCK' : 'LOW STOCK'}</span></td></tr>)}
+              {data.lowStock.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.images?.[0] ? <img src={product.images[0]} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td><b>{product.stock}</b></td><td><span className={product.stock === 0 ? 'admin-stock-badge out' : 'admin-stock-badge low'}>{product.stock_quantity === 0 ? 'OUT OF STOCK' : 'LOW STOCK'}</span></td></tr>)}
             </tbody></table></div>}
           </section>
 
@@ -232,7 +232,7 @@ export function AdminDashboard() {
             {loading ? <div className="admin-table-state">Loading products…</div> : data.recentProducts.length === 0 ? (
               <div className="admin-empty"><Package size={21} /><div><b>Your catalogue is ready for its first product</b><p>New products will appear here as they are added.</p></div></div>
             ) : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>PRICE</th><th>STOCK</th><th>ADDED</th></tr></thead><tbody>
-              {data.recentProducts.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.image_url ? <img src={product.image_url} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td>{product.stock_quantity}</td><td>{dateLabel(product.created_at)}</td></tr>)}
+              {data.recentProducts.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.images?.[0] ? <img src={product.images[0]} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td>{product.stock}</td><td>{dateLabel(product.created_at)}</td></tr>)}
             </tbody></table></div>}
           </section>
 
