@@ -1029,3 +1029,43 @@
     background-color: rgba(0,0,0,.25);
   }
 }
+
+
+/* Account dropdown and compact support action */
+.header-actions{gap:22px}
+.account-menu-wrap{position:relative}
+.account-trigger{display:inline-flex;align-items:center;gap:8px;padding:10px 0;border:0;background:transparent;color:#eee;font-size:11px;font-weight:700;cursor:pointer;transition:color .2s}
+.account-trigger:hover,.account-trigger.is-open{color:#fff}
+.account-trigger>svg:first-child{width:19px;height:19px;stroke-width:1.7}
+.account-trigger .account-chevron{width:13px;height:13px;color:#888;transition:transform .2s}
+.account-trigger.is-open .account-chevron{transform:rotate(180deg);color:var(--red)}
+.support-link{display:grid;place-items:center;width:34px;height:34px;border:1px solid transparent;border-radius:50%;transition:background .2s,border-color .2s,color .2s}
+.support-link:hover{color:#fff;background:rgba(230,59,53,.12);border-color:rgba(230,59,53,.45)}
+.account-dropdown{position:absolute;top:calc(100% + 17px);right:-54px;width:278px;padding:10px;background:#111;border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 55px rgba(0,0,0,.65);z-index:30;animation:account-menu-in .16s ease-out}
+.account-dropdown:before{content:'';position:absolute;top:-6px;right:68px;width:11px;height:11px;background:#111;border-left:1px solid rgba(255,255,255,.13);border-top:1px solid rgba(255,255,255,.13);transform:rotate(45deg)}
+.account-dropdown-heading{padding:15px 14px 17px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.account-dropdown-heading>span{display:block;color:#e56a63;font-size:8px;font-weight:800;letter-spacing:1.8px;margin-bottom:7px}
+.account-dropdown-heading strong{display:block;color:#f3f1ee;font:700 20px var(--display);letter-spacing:.2px}
+.account-dropdown>a,.account-signout{width:100%;min-height:43px;padding:0 13px;display:flex;align-items:center;gap:12px;color:#c7c5c2;background:transparent;border:0;text-align:left;font-size:11px;font-weight:600;cursor:pointer;transition:background .18s,color .18s}
+.account-dropdown>a:hover,.account-signout:hover{background:rgba(230,59,53,.1);color:#fff}
+.account-dropdown>a svg,.account-signout svg{width:16px;height:16px;color:#999;stroke-width:1.7}
+.account-dropdown>a:hover svg,.account-signout:hover svg{color:var(--red)}
+.account-dropdown-divider{height:1px;background:var(--line);margin:7px 4px}
+.account-dropdown .account-login{color:#fff;background:var(--red);margin-top:5px;justify-content:center;min-height:42px}
+.account-dropdown .account-login svg{color:#fff}
+.account-dropdown .account-login:hover{background:#f04b43}
+@keyframes account-menu-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){
+  .header-actions{gap:13px}
+  .account-trigger{gap:5px;font-size:10px}
+  .account-trigger>svg:first-child{width:17px;height:17px}
+  .account-trigger .account-chevron{width:11px;height:11px}
+  .support-link{width:29px;height:29px}
+  .account-dropdown{top:calc(100% + 14px);right:-76px;width:min(278px,calc(100vw - 28px))}
+  .account-dropdown:before{right:91px}
+}
+@media(max-width:390px){
+  .header-actions{gap:9px}
+  .account-trigger{font-size:9px;gap:4px}
+  .support-link{width:26px;height:26px}
+}
