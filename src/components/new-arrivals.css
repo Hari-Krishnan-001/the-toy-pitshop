@@ -1,0 +1,127 @@
+/* New Arrivals — shared featured-card design, presented as a scroll-snap rail. */
+.new-arrivals {
+  --na-red: var(--red, #e63b35);
+  --na-ease: cubic-bezier(.2,.9,.2,1);
+  --na-duration: .48s;
+  --na-card-width: calc((100% - 3 * 14px) / 4.15);
+  position: relative;
+  padding-top: 8px;
+  padding-bottom: 34px;
+}
+.new-arrivals__heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  margin-bottom:17px;
+  overflow:hidden;
+}
+.new-arrivals__heading h2 {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0;
+  color:#f3f1ee;
+  font:800 18px/1.1 var(--display);
+  letter-spacing:.35px;
+  overflow:hidden;
+  opacity:0;
+  transform:translateX(-18px);
+  transition:opacity .55s ease,transform .72s var(--na-ease);
+}
+.new-arrivals.is-visible .new-arrivals__heading h2 { opacity:1; transform:translateX(0); }
+.new-arrivals__slash {
+  width:15px;height:8px;flex:0 0 15px;background:var(--na-red);
+  transform:skewX(-22deg) scaleX(0);transform-origin:left;
+  transition:transform .55s var(--na-ease) .12s;
+}
+.new-arrivals.is-visible .new-arrivals__slash { transform:skewX(-22deg) scaleX(1); }
+.new-arrivals__heading-actions { display:flex;align-items:center;gap:16px;flex:0 0 auto; }
+.new-arrivals__heading .featured-products__view-all { display:inline-flex;align-items:center;gap:7px;color:#e9bd50;font-size:9px;font-weight:800;letter-spacing:1px; }
+.new-arrivals__heading .featured-products__view-all svg { transition:transform .28s var(--na-ease); }
+.new-arrivals__heading .featured-products__view-all:hover svg { transform:translate(3px,-3px); }
+.new-arrivals__arrows { display:flex;gap:7px; }
+.new-arrivals__arrows button {
+  width:34px;height:34px;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.2);border-radius:5px;
+  background:#101010;color:#ddd;cursor:pointer;
+  transition:color .22s var(--na-ease),border-color .22s var(--na-ease),transform .22s var(--na-ease),opacity .22s;
+}
+.new-arrivals__arrows button:hover:not(:disabled) { color:var(--na-red);border-color:var(--na-red); }
+.new-arrivals__arrows button:first-child:hover:not(:disabled) svg { transform:translateX(-3px); }
+.new-arrivals__arrows button:last-child:hover:not(:disabled) svg { transform:translateX(3px); }
+.new-arrivals__arrows svg { transition:transform .22s var(--na-ease); }
+.new-arrivals__arrows button:disabled { opacity:.28;cursor:not-allowed; }
+.new-arrivals__arrows button:focus-visible,.new-arrivals__track:focus-visible { outline:2px solid #f16a62;outline-offset:4px; }
+.new-arrivals__track {
+  display:flex;gap:14px;list-style:none;margin:0;padding:3px 1px 14px;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  scroll-padding-inline:1px;overscroll-behavior-x:contain;
+  scrollbar-width:none;-ms-overflow-style:none;
+  cursor:grab;touch-action:pan-y;
+}
+.new-arrivals__track::-webkit-scrollbar { display:none; }
+.new-arrivals__track.is-dragging { cursor:grabbing;user-select:none; }
+.new-arrivals__slide {
+  flex:0 0 var(--na-card-width);min-width:0;scroll-snap-align:start;
+  opacity:1;transform:scale(1);
+  transition:opacity .4s var(--na-ease),transform .4s var(--na-ease);
+}
+.new-arrivals__slide .featured-card { height:100%; }
+.new-arrivals__slide .featured-card__media { aspect-ratio:4/3; }
+.new-arrivals__slide .featured-card__content { padding-top:10px; }
+.new-arrivals__age {
+  margin:0 0 8px;color:#c4c0bb;font-size:8px;font-weight:800;letter-spacing:1.25px;
+}
+.new-arrivals__race-number {
+  position:absolute;z-index:5;right:10px;bottom:10px;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.78);
+  font:900 26px/.9 var(--display);letter-spacing:-.5px;
+  pointer-events:none;transition:color .25s var(--na-ease),-webkit-text-stroke-color .25s var(--na-ease),transform .25s var(--na-ease);
+}
+.new-arrivals__slide .featured-card__badge--new { animation:na-new-flash .7s var(--na-ease) both;animation-delay:calc(var(--card-index,0) * 70ms + .18s); }
+@keyframes na-new-flash { 0%{opacity:0;transform:translateY(-5px) scale(.9)} 45%{opacity:1;transform:translateY(0) scale(1.08)} 100%{opacity:1;transform:scale(1)} }
+.new-arrivals__progress {
+  height:2px;margin-top:8px;overflow:hidden;background:rgba(255,255,255,.12);
+}
+.new-arrivals__progress span {
+  display:block;width:100%;height:100%;background:var(--na-red);
+  transform:scaleX(0);transform-origin:left center;
+  transition:transform .18s linear;
+}
+.new-arrivals .featured-products__toast { z-index:100; }
+@media (hover:hover) and (pointer:fine) {
+  .new-arrivals__slide:hover .new-arrivals__race-number {
+    color:var(--na-red);-webkit-text-stroke-color:var(--na-red);transform:translate(-2px,-2px);
+  }
+  .new-arrivals__track.is-dragging .new-arrivals__slide { transform:scale(.98); }
+}
+@media (min-width:761px) and (max-width:1100px) {
+  .new-arrivals { --na-card-width:calc((100% - 2 * 14px) / 3.15); }
+}
+@media (max-width:760px) {
+  .new-arrivals { padding-top:6px;padding-bottom:27px; }
+  .new-arrivals__heading { gap:8px; }
+  .new-arrivals__heading h2 { font-size:17px; }
+  .new-arrivals__heading-actions { gap:0; }
+  .new-arrivals__arrows { display:none; }
+  .new-arrivals__track { gap:11px;padding-bottom:12px; }
+  .new-arrivals { --na-card-width:76%; }
+  .new-arrivals__slide { opacity:.7; }
+  .new-arrivals__slide.is-centered { opacity:1; }
+  .new-arrivals__slide .featured-card { transform:none; }
+  .new-arrivals__slide .featured-card__image-cta { display:none; }
+  .new-arrivals__slide .featured-card__mobile-add { display:flex; }
+  .new-arrivals__race-number { font-size:24px; }
+}
+@media (max-width:390px) {
+  .new-arrivals { --na-card-width:78%; }
+  .new-arrivals__heading .featured-products__view-all { font-size:8px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .new-arrivals *, .new-arrivals *::before, .new-arrivals *::after { animation:none!important;transition:none!important;scroll-behavior:auto!important; }
+  .new-arrivals__heading h2 { opacity:1;transform:none; }
+  .new-arrivals__slash { transform:skewX(-22deg) scaleX(1); }
+  .new-arrivals__slide { opacity:1;transform:none; }
+  .new-arrivals__race-number { transform:none; }
+}
