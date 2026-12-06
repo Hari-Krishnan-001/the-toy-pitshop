@@ -182,6 +182,7 @@ export function NewArrivals({ products, loading, error, demoMode }: {
                 revealed={visible}
                 onAdded={showToast}
                 arrivalMeta={{ index: index + 1, label }}
+                tiltMaxDegrees={2.5}
               />
             </li>
           ))}
