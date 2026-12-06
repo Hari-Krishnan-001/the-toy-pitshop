@@ -312,3 +312,19 @@
 @media (max-width: 760px) {
   .hero-video { object-position: 68% center; }
 }
+
+
+/* Use the supplied full brand artwork in the site header. */
+.brand-lockup .brand-logo-image {
+  display: block;
+  width: 205px;
+  max-height: 44px;
+  height: auto;
+  object-fit: contain;
+}
+@media (max-width: 760px) {
+  .brand-lockup .brand-logo-image {
+    width: 174px;
+    max-height: 40px;
+  }
+}
