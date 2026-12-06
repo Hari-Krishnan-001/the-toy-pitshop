@@ -11,9 +11,6 @@ import { useHomeData } from './hooks/useHomeData'
 function SectionHeading({ title, link }: { title: string; link?: string }) {
   return <div className="section-heading"><h2>{title}</h2>{link && <a className="text-link" href={link}>VIEW ALL <ArrowUpRight size={15} /></a>}</div>
 }
-function EmptyState({ label }: { label: string }) {
-  return <div className="empty-state"><span className="empty-icon">✳</span><p>{label}</p><small>New additions will appear here when published.</small></div>
-}
 export default function App() {
   const { categories, featured, newArrivals, loading, error, demoMode } = useHomeData()
   const [newsletterStatus, setNewsletterStatus] = useState('')
