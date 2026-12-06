@@ -78,7 +78,7 @@ grant execute on function public.is_staff_or_admin() to authenticated;
 -- Users can edit profile details but cannot promote themselves.
 revoke update on public.profiles from authenticated;
 grant select on public.profiles to authenticated;
-grant update (full_name, phone, avatar_url, updated_at, role) on public.profiles to authenticated;
+grant update (full_name, phone, avatar_url, updated_at) on public.profiles to authenticated;
 
 -- 2) Store catalogue
 create table if not exists public.categories (
@@ -313,6 +313,9 @@ begin
   end loop;
 end $$;
 
+-- Remove the legacy permissive self-update policy. It did not protect the role column.
+drop policy if exists "Customers can update their own profile" on public.profiles;
+
 create policy tp_profiles_read_self_or_admin on public.profiles for select to authenticated
   using (id = (select auth.uid()) or (select public.is_staff_or_admin()));
 create policy tp_profiles_update_self_or_admin on public.profiles for update to authenticated
@@ -382,7 +385,7 @@ grant insert, update, delete on public.categories, public.brands, public.product
 grant select, insert, update, delete on public.customers, public.orders, public.order_items,
   public.subscribers, public.banners, public.reviews, public.activity_log to authenticated;
 grant select on public.profiles to authenticated;
-grant update (full_name, phone, avatar_url, updated_at, role) on public.profiles to authenticated;
+grant update (full_name, phone, avatar_url, updated_at) on public.profiles to authenticated;
 
 -- 7) Product image bucket: public read, staff/admin write, 2 MiB JPG/PNG/WebP only.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
