@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, BadgeCheck, CreditCard, Mail, PackageCheck, Truck } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import { SiteHeader } from './components/SiteHeader'
+import { HeroShowcase } from './components/HeroShowcase'
 import { SiteFooter } from './components/SiteFooter'
 import { ProductCard } from './components/ProductCard'
 import { useHomeData } from './hooks/useHomeData'
@@ -30,22 +31,7 @@ export default function App() {
   return <div className="app-shell">
     <SiteHeader />
     <main>
-      <section className="hero hero-showcase">
-        <video className="hero-video" autoPlay muted loop playsInline preload="metadata" aria-label="The Toy Pitshop homepage automotive showcase">
-          <source src="/assets/Homepage%20video.mp4" type="video/mp4" />
-        </video>
-        <div className="hero-video-shade" />
-        <div className="hero-showcase-copy">
-          <span className="hero-kicker">DIE-CAST&nbsp; · &nbsp;RC CARS&nbsp; · &nbsp;COLLECTIBLES</span>
-          <h1>FUEL YOUR<br /><em>COLLECTION</em></h1>
-          <p>Premium die-cast models and high-performance RC cars for collectors, enthusiasts and racers.</p>
-          <div className="hero-actions">
-            <a className="button button-primary" href="/category/die-cast">SHOP DIE-CAST <ArrowRight size={16} /></a>
-            <a className="button button-ghost" href="/category/rc-cars">◉ &nbsp; SHOP RC CARS <ArrowRight size={16} /></a>
-          </div>
-        </div>
-        <div className="hero-video-caption"><span>THE TOY PITSHOP</span><span>BUILT FOR THE LOVE OF MACHINES</span></div>
-      </section>
+      <HeroShowcase />
 
       <section className="home-category-grid" aria-label="Shop categories">
         {loading ? <><div className="category-skeleton" /><div className="category-skeleton" /></> : categories.slice(0,2).map((category,index)=><a className="home-category-card" href={`/category/${category.slug}`} key={category.id}>
