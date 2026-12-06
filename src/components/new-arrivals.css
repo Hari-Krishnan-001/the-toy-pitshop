@@ -68,6 +68,7 @@
   transition:opacity .4s var(--na-ease),transform .4s var(--na-ease);
 }
 .new-arrivals__slide .featured-card { height:100%; }
+.new-arrivals__slide .featured-card.is-revealed { animation-delay:calc(var(--card-index,0) * 70ms + .08s); }
 .new-arrivals__slide .featured-card__media { aspect-ratio:4/3; }
 .new-arrivals__slide .featured-card__content { padding-top:10px; }
 .new-arrivals__age {
@@ -119,7 +120,7 @@
   .new-arrivals__heading .featured-products__view-all { font-size:8px; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .new-arrivals *, .new-arrivals *::before, .new-arrivals *::after { animation:none!important;transition:none!important;scroll-behavior:auto!important; }
+  .new-arrivals *, .new-arrivals *::before, .new-arrivals *::after { animation:none;transition:none;scroll-behavior:auto; }
   .new-arrivals__heading h2 { opacity:1;transform:none; }
   .new-arrivals__slash { transform:skewX(-22deg) scaleX(1); }
   .new-arrivals__slide { opacity:1;transform:none; }
