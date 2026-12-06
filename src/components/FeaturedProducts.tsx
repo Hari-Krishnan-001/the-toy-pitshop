@@ -44,7 +44,7 @@ function ProductCard({ product, index, revealed, onAdded }: {
   product: FeaturedProduct
   index: number
   revealed: boolean
-  onAdded: (name: string) => void
+  onAdded: () => void
 }) {
   const cardRef = useRef<HTMLElement>(null)
   const [wishlisted, setWishlisted] = useState(() => readWishlist().includes(product.id))
@@ -97,7 +97,7 @@ function ProductCard({ product, index, revealed, onAdded }: {
     try {
       addToCart(product.id)
       setAdded(true)
-      onAdded(product.name)
+      onAdded()
       flyToCart(event)
       window.setTimeout(() => setAdded(false), 1500)
     } catch (error) {
@@ -207,8 +207,8 @@ export function FeaturedProducts({ products, loading, error, demoMode }: {
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), [])
 
-  function showToast(name: string) {
-    setToast(`${name} — Added to cart`)
+  function showToast() {
+    setToast('Added to cart')
     window.clearTimeout(toastTimer.current)
     toastTimer.current = window.setTimeout(() => setToast(''), 2400)
   }
@@ -240,8 +240,6 @@ export function FeaturedProducts({ products, loading, error, demoMode }: {
         ))}
         <span className="featured-products__indicator" style={{ '--active-filter': filters.indexOf(activeFilter) } as React.CSSProperties} aria-hidden="true" />
       </div>
-
-      {error && <p className="featured-products__error" role="status">Some catalogue details are temporarily unavailable.</p>}
 
       {error && !displayed.length ? (
         <div className="featured-products__error-state" role="status">Some catalogue details are temporarily unavailable.</div>
