@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Boxes, CarFront,
-  CheckCircle2, CircleAlert, Clock3, Layers3, LogOut, Mail, Package,
-  RefreshCw, ShieldAlert, ShieldCheck, Tag, TrendingUp, Users,
+  Activity, ArrowRight, Boxes, CarFront, CheckCircle2, CircleAlert,
+  Clock3, Layers3, LogOut, Mail, Package, RefreshCw, ShieldAlert,
+  ShieldCheck, Tag,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './admin-dashboard.css'
