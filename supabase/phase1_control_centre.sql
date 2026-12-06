@@ -10,17 +10,28 @@ grant usage on schema private to authenticated;
 
 -- 1) Profiles and role-based authorization
 alter table public.profiles
-  add column if not exists role text not null default 'customer';
+  add column if not exists role text not null default 'user';
 
 alter table public.profiles drop constraint if exists profiles_role_check;
 alter table public.profiles add constraint profiles_role_check
-  check (role in ('admin', 'staff', 'customer'));
+  check (role in ('admin', 'user'));
 
 -- Preserve existing administrator assignments from the earlier admin_users allowlist.
-update public.profiles p
-set role = 'admin'
-from public.admin_users a
-where a.user_id = p.id and p.role <> 'admin';
+-- Keep the legacy table temporarily for rollback; retire it only after role verification.
+do $
+begin
+  if to_regclass('public.admin_users') is not null then
+    insert into public.profiles (id, role)
+    select a.user_id, 'admin'
+    from public.admin_users a
+    on conflict (id) do update set role = 'admin';
+  end if;
+end $;
+
+-- All other existing and future accounts use the normal user role.
+update public.profiles
+set role = 'user'
+where role <> 'admin';
 
 create or replace function private.current_user_role()
 returns text
@@ -31,7 +42,7 @@ set search_path = ''
 as $$
   select coalesce(
     (select p.role from public.profiles p where p.id = (select auth.uid())),
-    'customer'
+    'user'
   );
 $$;
 
@@ -55,7 +66,8 @@ stable
 security invoker
 set search_path = ''
 as $$
-  select coalesce(private.current_user_role() in ('admin', 'staff'), false);
+  -- Compatibility helper for existing catalogue/storage policies: only admins manage the console.
+  select coalesce(private.current_user_role() = 'admin', false);
 $$;
 
 revoke all on function public.is_admin() from public, anon;
