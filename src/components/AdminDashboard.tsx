@@ -176,7 +176,7 @@ export function AdminDashboard() {
         <header className="admin-topbar">
           <div className="admin-breadcrumb">WORKSPACE <span>/</span> <b>OVERVIEW</b></div>
           <div className="admin-topbar-right">
-            <span className="admin-live-indicator"><i /> SYSTEM ONLINE</span>
+            <span className="admin-live-indicator"><i /> ADMIN VERIFIED</span>
             <div className="admin-user"><span className="admin-avatar">{(email[0] || 'A').toUpperCase()}</span><span><b>Administrator</b><small>{email}</small></span></div>
           </div>
         </header>
