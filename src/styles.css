@@ -916,9 +916,10 @@
   flex: 0 0 auto;
   transition: transform .22s var(--launch-ease);
 }
+.hero-launch-copy > :not(.hero-launch-speed-lines) { position: relative; z-index: 1; }
 .hero-launch-speed-lines {
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   inset: 8% -24% 8% -34%;
   pointer-events: none;
   opacity: 0;
@@ -967,7 +968,7 @@
     transform: translateY(-2px);
   }
   .hero-launch-button:hover {
-    transform: translate3d(var(--magnet-x, 0px), calc(var(--magnet-y, 0px) - 3px), 0) !important;
+    transform: translate3d(var(--magnet-x, 0px), calc(var(--magnet-y, 0px) - 3px), 0);
     box-shadow: 0 9px 24px rgba(0,0,0,.28), 0 0 18px rgba(237,37,44,.16);
   }
   .hero-launch-button:hover::before {
@@ -976,8 +977,8 @@
   }
   .hero-launch-button:hover svg { transform: translateX(5px); }
   @keyframes launch-button-streak {
-    from { left: -55%; }
-    to { left: 125%; }
+    from { transform: translateX(0) skewX(-22deg); }
+    to { transform: translateX(530%) skewX(-22deg); }
   }
 }
 @media (max-width: 760px) {
