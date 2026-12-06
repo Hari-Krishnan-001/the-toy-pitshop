@@ -313,7 +313,7 @@ create policy tp_categories_staff_manage on public.categories for all to authent
   using ((select public.is_staff_or_admin())) with check ((select public.is_staff_or_admin()));
 
 create policy tp_brands_public_read on public.brands for select to anon, authenticated
-  using (is_active or (select public.is_staff_or_admin()));
+  using (is_active or case when (select auth.uid()) is null then false else (select public.is_staff_or_admin()) end);
 create policy tp_brands_staff_manage on public.brands for all to authenticated
   using ((select public.is_staff_or_admin())) with check ((select public.is_staff_or_admin()));
 
@@ -370,7 +370,7 @@ grant insert, update, delete on public.categories, public.brands, public.product
 grant select, insert, update, delete on public.customers, public.orders, public.order_items,
   public.subscribers, public.banners, public.reviews, public.activity_log to authenticated;
 grant select on public.profiles to authenticated;
-grant update (full_name, phone, avatar_url, updated_at) on public.profiles to authenticated;
+grant update (full_name, phone, avatar_url, updated_at, role) on public.profiles to authenticated;
 
 -- 7) Product image bucket: public read, staff/admin write, 2 MiB JPG/PNG/WebP only.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
