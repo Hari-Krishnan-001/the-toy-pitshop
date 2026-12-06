@@ -18,7 +18,7 @@ alter table public.profiles add constraint profiles_role_check
 
 -- Preserve existing administrator assignments from the earlier admin_users allowlist.
 -- Keep the legacy table temporarily for rollback; retire it only after role verification.
-do $
+do $$
 begin
   if to_regclass('public.admin_users') is not null then
     insert into public.profiles (id, role)
@@ -26,7 +26,7 @@ begin
     from public.admin_users a
     on conflict (id) do update set role = 'admin';
   end if;
-end $;
+end $$;
 
 -- All other existing and future accounts use the normal user role.
 update public.profiles
@@ -202,17 +202,17 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   insert into public.subscribers (email, status)
   values (lower(trim(new.email)), 'subscribed')
   on conflict (email) do update set status = 'subscribed';
   return new;
 end;
-$;
+$$;
 revoke all on function private.sync_legacy_newsletter_subscriber() from public, anon, authenticated;
 
-do $
+do $$
 begin
   if to_regclass('public.newsletter_subscribers') is not null
      and exists (
@@ -223,7 +223,7 @@ begin
     execute 'create trigger tp_sync_newsletter_subscriber after insert on public.newsletter_subscribers for each row execute function private.sync_legacy_newsletter_subscriber()';
     execute 'insert into public.subscribers (email) select distinct lower(trim(email)) from public.newsletter_subscribers where email is not null and trim(email) <> '''' on conflict (email) do nothing';
   end if;
-end $;
+end $$;
 
 create table if not exists public.banners (
   id uuid primary key default gen_random_uuid(),
