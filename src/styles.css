@@ -988,7 +988,12 @@
   .hero-launch { --launch-fuel-stagger: 22ms; --launch-collection-delay: .58s; --launch-copy-delay: 1.05s; --launch-button-delay: 1.32s; }
   .hero-launch-eyebrow { letter-spacing: .12em; gap: .45em; }
   .hero-launch-eyebrow i { animation-duration: 1.8s; }
-  .hero-launch-collection { animation-name: launch-drift-stop-mobile; }\n  @keyframes launch-drift-stop-mobile {\n    0% { opacity: 0; transform: translate3d(-24px, 0, 0) skewX(-12deg); filter: blur(6px); }\n    70% { opacity: 1; transform: translate3d(3px, 0, 0) skewX(2deg); filter: blur(1px); }\n    100% { opacity: 1; transform: none; filter: none; }\n  }
+  .hero-launch-collection { animation-name: launch-drift-stop-mobile; }
+  @keyframes launch-drift-stop-mobile {
+    0% { opacity: 0; transform: translate3d(-24px, 0, 0) skewX(-12deg); filter: blur(6px); }
+    70% { opacity: 1; transform: translate3d(3px, 0, 0) skewX(2deg); filter: blur(1px); }
+    100% { opacity: 1; transform: none; filter: none; }
+  }
   .hero-launch-video { transform: none; transition: none; }
   .hero-launch-copy { transform: none; transition: none; }
   .hero-launch-speed-lines { display: none; }
