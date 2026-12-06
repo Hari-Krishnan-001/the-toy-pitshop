@@ -1,0 +1,229 @@
+import { useCallback, useEffect, useState } from 'react'
+import {
+  Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Boxes, CarFront,
+  CheckCircle2, CircleAlert, Clock3, Layers3, LogOut, Mail, Package,
+  RefreshCw, ShieldAlert, ShieldCheck, Tag, TrendingUp, Users,
+} from 'lucide-react'
+import { supabase } from '../lib/supabase'
+import './admin-dashboard.css'
+
+type ProductRow = {
+  id: string
+  name: string
+  sku: string | null
+  price: number
+  stock_quantity: number
+  image_url: string | null
+  created_at: string
+}
+
+type DashboardData = {
+  products: number
+  categories: number
+  brands: number
+  subscribers: number
+  lowStock: ProductRow[]
+  recentProducts: ProductRow[]
+}
+
+const emptyData: DashboardData = {
+  products: 0, categories: 0, brands: 0, subscribers: 0,
+  lowStock: [], recentProducts: [],
+}
+
+const money = (value: number) => new Intl.NumberFormat('en-IN', {
+  style: 'currency', currency: 'INR', maximumFractionDigits: 0,
+}).format(value)
+
+const dateLabel = (value: string) => new Intl.DateTimeFormat('en-IN', {
+  day: '2-digit', month: 'short', year: 'numeric',
+}).format(new Date(value))
+
+export function AdminDashboard() {
+  const [checking, setChecking] = useState(true)
+  const [authorized, setAuthorized] = useState(false)
+  const [email, setEmail] = useState('')
+  const [data, setData] = useState<DashboardData>(emptyData)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
+
+  const loadDashboard = useCallback(async () => {
+    if (!supabase) return
+    setLoading(true)
+    setError('')
+    const [products, categories, brands, subscribers, lowStock, recentProducts] = await Promise.all([
+      supabase.from('products').select('id', { count: 'exact', head: true }),
+      supabase.from('categories').select('id', { count: 'exact', head: true }),
+      supabase.from('brands').select('id', { count: 'exact', head: true }),
+      supabase.from('newsletter_subscribers').select('id', { count: 'exact', head: true }),
+      supabase.from('products')
+        .select('id,name,sku,price,stock_quantity,image_url,created_at')
+        .lte('stock_quantity', 5).order('stock_quantity', { ascending: true }).limit(6),
+      supabase.from('products')
+        .select('id,name,sku,price,stock_quantity,image_url,created_at')
+        .order('created_at', { ascending: false }).limit(6),
+    ])
+
+    const firstError = products.error || categories.error || brands.error ||
+      subscribers.error || lowStock.error || recentProducts.error
+    if (firstError) {
+      setError(firstError.message)
+      setLoading(false)
+      return
+    }
+
+    setData({
+      products: products.count ?? 0,
+      categories: categories.count ?? 0,
+      brands: brands.count ?? 0,
+      subscribers: subscribers.count ?? 0,
+      lowStock: (lowStock.data ?? []) as ProductRow[],
+      recentProducts: (recentProducts.data ?? []) as ProductRow[],
+    })
+    setLastUpdated(new Date())
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    if (!supabase) {
+      setChecking(false)
+      setError('Supabase is not configured. Add the project URL and publishable key to the environment.')
+      return
+    }
+    let active = true
+    const verify = async () => {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+      if (!active) return
+      if (sessionError || !sessionData.session) {
+        window.location.replace('/login?next=%2Fadmin')
+        return
+      }
+      setEmail(sessionData.session.user.email ?? '')
+      const { data: isAdmin, error: roleError } = await supabase.rpc('is_admin')
+      if (!active) return
+      if (roleError) {
+        setError('Admin authorization is not configured yet. Apply the secure admin access migration, then try again.')
+        setChecking(false)
+        return
+      }
+      if (!isAdmin) {
+        setAuthorized(false)
+        setChecking(false)
+        return
+      }
+      setAuthorized(true)
+      setChecking(false)
+    }
+    void verify()
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') window.location.replace('/login?next=%2Fadmin')
+    })
+    return () => {
+      active = false
+      listener.subscription.unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (authorized) void loadDashboard()
+  }, [authorized, loadDashboard])
+
+  async function signOut() {
+    if (!supabase) return
+    await supabase.auth.signOut()
+    window.location.replace('/')
+  }
+
+  if (checking) return <main className="admin-screen-state"><span className="admin-spinner" /><p>VERIFYING ADMIN ACCESS</p></main>
+
+  if (!authorized) return (
+    <main className="admin-screen-state">
+      <div className="admin-state-icon"><ShieldAlert size={26} /></div>
+      <span className="admin-eyebrow">THE TOY PITSHOP · RESTRICTED AREA</span>
+      <h1>{error ? 'Admin access unavailable' : 'Access restricted'}</h1>
+      <p>{error || 'This account is not assigned an administrator role. Contact the store owner if you believe this is a mistake.'}</p>
+      <div className="admin-state-actions">
+        <a className="admin-primary-button" href="/">BACK TO STOREFRONT <ArrowRight size={15} /></a>
+        {supabase && <button className="admin-secondary-button" onClick={() => void signOut()}>SIGN OUT <LogOut size={15} /></button>}
+      </div>
+    </main>
+  )
+
+  const stats = [
+    { label: 'Total products', value: data.products, icon: Package, note: 'All catalogue items' },
+    { label: 'Categories', value: data.categories, icon: Layers3, note: 'Store collections' },
+    { label: 'Brands', value: data.brands, icon: Tag, note: 'Listed manufacturers' },
+    { label: 'Subscribers', value: data.subscribers, icon: Mail, note: 'Newsletter audience' },
+  ]
+
+  return (
+    <div className="admin-layout">
+      <aside className="admin-sidebar">
+        <a className="admin-brand" href="/" aria-label="The Toy Pitshop storefront">
+          <span className="admin-brand-mark"><CarFront size={23} /></span>
+          <span><b>THE TOY PITSHOP</b><small>CONTROL CENTRE</small></span>
+        </a>
+        <div className="admin-sidebar-label">WORKSPACE</div>
+        <a className="admin-nav-item active" href="/admin"><Activity size={17} /> Overview <span /></a>
+        <div className="admin-sidebar-bottom">
+          <div className="admin-secure-note"><ShieldCheck size={17} /><span><b>Protected workspace</b><small>Admin-only access</small></span></div>
+          <button className="admin-logout" onClick={() => void signOut()}><LogOut size={17} /> Sign out</button>
+        </div>
+      </aside>
+
+      <main className="admin-main">
+        <header className="admin-topbar">
+          <div className="admin-breadcrumb">WORKSPACE <span>/</span> <b>OVERVIEW</b></div>
+          <div className="admin-topbar-right">
+            <span className="admin-live-indicator"><i /> SYSTEM ONLINE</span>
+            <div className="admin-user"><span className="admin-avatar">{(email[0] || 'A').toUpperCase()}</span><span><b>Administrator</b><small>{email}</small></span></div>
+          </div>
+        </header>
+
+        <section className="admin-content">
+          <div className="admin-welcome">
+            <div><span className="admin-eyebrow">STORE OPERATIONS</span><h1>Dashboard<span>.</span></h1><p>Here’s what’s happening across your store today.</p></div>
+            <button className="admin-refresh" onClick={() => void loadDashboard()} disabled={loading}><RefreshCw size={15} className={loading ? 'is-spinning' : ''} /> {loading ? 'UPDATING' : 'REFRESH DATA'}</button>
+          </div>
+
+          {error && <div className="admin-inline-error" role="alert"><CircleAlert size={17} /><span>{error}</span></div>}
+
+          <div className="admin-stats-grid">
+            {stats.map((stat, index) => {
+              const Icon = stat.icon
+              return <article className="admin-stat-card" key={stat.label}>
+                <div className="admin-stat-top"><span>{stat.label}</span><i><Icon size={18} /></i></div>
+                <strong>{loading ? '—' : stat.value.toLocaleString('en-IN')}</strong>
+                <small><span className="admin-stat-dot" />{stat.note}</small>
+                <div className="admin-stat-index">0{index + 1}</div>
+              </article>
+            })}
+          </div>
+
+          <div className="admin-section-heading"><div><span className="admin-eyebrow">INVENTORY HEALTH</span><h2>Stock attention</h2></div><span className="admin-section-caption">5 OR FEWER UNITS</span></div>
+          <section className="admin-panel">
+            <div className="admin-panel-heading"><div><Boxes size={18} /><b>Low stock products</b></div><span className="admin-count-pill">{data.lowStock.length} ITEMS</span></div>
+            {loading ? <div className="admin-table-state">Loading inventory…</div> : data.lowStock.length === 0 ? (
+              <div className="admin-empty"><CheckCircle2 size={21} /><div><b>Inventory looks healthy</b><p>No products are currently at or below 5 units.</p></div></div>
+            ) : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>PRICE</th><th>AVAILABLE</th><th>STATUS</th></tr></thead><tbody>
+              {data.lowStock.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.image_url ? <img src={product.image_url} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td><b>{product.stock_quantity}</b></td><td><span className={product.stock_quantity === 0 ? 'admin-stock-badge out' : 'admin-stock-badge low'}>{product.stock_quantity === 0 ? 'OUT OF STOCK' : 'LOW STOCK'}</span></td></tr>)}
+            </tbody></table></div>}
+          </section>
+
+          <div className="admin-section-heading admin-recent-heading"><div><span className="admin-eyebrow">CATALOGUE ACTIVITY</span><h2>Recently added</h2></div><span className="admin-section-caption">LATEST 6 PRODUCTS</span></div>
+          <section className="admin-panel">
+            <div className="admin-panel-heading"><div><Clock3 size={18} /><b>Latest catalogue updates</b></div><span className="admin-count-pill">LIVE DATA</span></div>
+            {loading ? <div className="admin-table-state">Loading products…</div> : data.recentProducts.length === 0 ? (
+              <div className="admin-empty"><Package size={21} /><div><b>Your catalogue is ready for its first product</b><p>New products will appear here as they are added.</p></div></div>
+            ) : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>PRICE</th><th>STOCK</th><th>ADDED</th></tr></thead><tbody>
+              {data.recentProducts.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.image_url ? <img src={product.image_url} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td>{product.stock_quantity}</td><td>{dateLabel(product.created_at)}</td></tr>)}
+            </tbody></table></div>}
+          </section>
+
+          <footer className="admin-footer"><span>THE TOY PITSHOP <i>·</i> ADMIN CONSOLE</span><span>{lastUpdated ? <>LAST SYNCED {lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</> : 'WAITING FOR DATA'} <CheckCircle2 size={13} /></span></footer>
+        </section>
+      </main>
+    </div>
+  )
+}
