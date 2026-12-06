@@ -78,6 +78,7 @@ create table if not exists public.categories (
   logo_url text,
   is_active boolean not null default true,
   sort_order integer not null default 0,
+  display_order integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -107,6 +108,14 @@ create table if not exists public.products (
   stock integer not null default 0 check (stock >= 0),
   low_stock_threshold integer not null default 5 check (low_stock_threshold >= 0),
   images text[] not null default '{}',
+  -- Compatibility fields retained for the existing public storefront queries.
+  short_description text,
+  currency text not null default 'INR',
+  image_url text,
+  is_active boolean not null default true,
+  is_limited boolean not null default false,
+  is_new_arrival boolean not null default false,
+  stock_quantity integer not null default 0 check (stock_quantity >= 0),
   is_featured boolean not null default false,
   is_new boolean not null default false,
   status text not null default 'draft' check (status in ('draft', 'published')),
@@ -374,9 +383,9 @@ values
 on conflict (slug) do update set name = excluded.name, description = excluded.description, is_active = true;
 
 insert into public.products
-  (name, slug, sku, description, category_id, brand_id, scale, price, sale_price, stock, low_stock_threshold, images, is_featured, is_new, status)
-select v.name, v.slug, v.sku, v.description, c.id, b.id, v.scale, v.price, v.sale_price,
-       v.stock, 5, '{}'::text[], v.featured, v.is_new, 'published'
+  (name, slug, sku, description, short_description, category_id, brand_id, scale, price, sale_price, stock, stock_quantity, low_stock_threshold, images, is_featured, is_new, is_new_arrival, is_active, status)
+select v.name, v.slug, v.sku, v.description, v.description, c.id, b.id, v.scale, v.price, v.sale_price,
+       v.stock, v.stock, 5, '{}'::text[], v.featured, v.is_new, v.is_new, true, 'published'
 from (values
   ('Nissan GT-R R35', 'nissan-gt-r-r35', 'TP-DM-001', 'Collector-grade GT-R scale model.', 'die-cast', 'hot-wheels', '1:Fast', 799::numeric, 699::numeric, 12, true, true),
   ('Porsche 911 GT3 RS', 'porsche-911-gt3-rs', 'TP-DM-002', 'Detailed sports car model.', 'die-cast', 'maisto', '1:24', 1499, null, 7, true, true),
