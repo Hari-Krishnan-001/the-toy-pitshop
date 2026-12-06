@@ -5,6 +5,7 @@ import { SiteHeader } from './components/SiteHeader'
 import { HeroShowcase } from './components/HeroShowcase'
 import { SiteFooter } from './components/SiteFooter'
 import { ProductCard } from './components/ProductCard'
+import { FeaturedProducts } from './components/FeaturedProducts'
 import { useHomeData } from './hooks/useHomeData'
 
 function SectionHeading({ title, link }: { title: string; link?: string }) {
@@ -14,10 +15,8 @@ function EmptyState({ label }: { label: string }) {
   return <div className="empty-state"><span className="empty-icon">✳</span><p>{label}</p><small>New additions will appear here when published.</small></div>
 }
 export default function App() {
-  const { categories, featured, newArrivals, brands, loading, error } = useHomeData()
-  const [activeFilter, setActiveFilter] = useState('All')
+  const { categories, featured, newArrivals, brands, loading, error, demoMode } = useHomeData()
   const [newsletterStatus, setNewsletterStatus] = useState('')
-  const visibleFeatured = featured.filter(product => activeFilter === 'All' || (activeFilter === 'New' ? product.is_new_arrival : activeFilter === 'RC' ? product.category?.slug === 'rc-cars' : product.category?.slug === 'die-cast'))
   async function subscribe(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
@@ -33,18 +32,13 @@ export default function App() {
     <main>
       <HeroShowcase />
 
+      <FeaturedProducts products={featured} loading={loading} error={error} demoMode={demoMode} />
+
       <section className="home-category-grid" aria-label="Shop categories">
         {loading ? <><div className="category-skeleton" /><div className="category-skeleton" /></> : categories.slice(0,2).map((category,index)=><a className="home-category-card" href={`/category/${category.slug}`} key={category.id}>
           {category.image_url && <img src={category.image_url} alt="" loading="lazy" />}
           <div className="home-category-shade" /><div className="home-category-copy"><h2>{index===0?'DIE-CAST':'RC CARS'}<em>{index===0?'MODEL CARS':'REMOTE CONTROL'}</em></h2><p>{category.description || (index===0?'Collector-grade scale models from top global brands.':'High-performance RC cars built for speed and control.')}</p><span className="button button-primary">EXPLORE {index===0?'DIE-CAST':'RC CARS'} <ArrowRight size={14}/></span></div>
         </a>)}
-      </section>
-
-      <section className="home-section home-featured">
-        <SectionHeading title="▰ FEATURED PRODUCTS" link="/shop?filter=featured" />
-        <div className="filter-chips">{['All','Die-Cast','RC','New'].map(filter=><button key={filter} type="button" className={activeFilter===filter?'active':''} onClick={()=>setActiveFilter(filter)}>{filter}</button>)}</div>
-        {error && <p className="inline-notice">{error}</p>}
-        {loading?<div className="product-grid">{Array.from({length:6}).map((_,i)=><div className="product-skeleton" key={i}/>)}</div>:visibleFeatured.length?<div className="product-grid home-product-grid">{visibleFeatured.map(product=><ProductCard product={product} key={product.id}/>)}</div>:<EmptyState label="Featured products will appear here."/>}
       </section>
 
       <section className="home-section home-brands">
