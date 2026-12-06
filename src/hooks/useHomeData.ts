@@ -37,7 +37,7 @@ export function useHomeData() {
       const [categoriesResult, featuredResult, arrivalsResult, brandsResult] = await Promise.all([
         supabase.from('categories').select('id,name,slug,description,image_url').eq('is_active', true).order('display_order').limit(6),
         supabase.from('products').select('id,name,slug,short_description,price,currency,image_url,scale,is_limited,is_featured,is_new_arrival,stock_quantity,brand:brands(name),category:categories(name,slug)').eq('is_active', true).order('is_featured', { ascending: false }).order('created_at', { ascending: false }).limit(32),
-        supabase.from('products').select('id,name,slug,short_description,price,currency,image_url,is_featured,is_new_arrival,stock_quantity,brand:brands(name),category:categories(name,slug)').eq('is_active', true).eq('is_new_arrival', true).order('created_at', { ascending: false }).limit(8),
+        supabase.from('products').select('id,name,slug,short_description,price,currency,image_url,scale,is_limited,is_featured,is_new_arrival,stock_quantity,created_at,brand:brands(name),category:categories(name,slug)').eq('is_active', true).order('created_at', { ascending: false }).limit(8),
         supabase.from('brands').select('id,name,slug,logo_url').eq('is_active', true).order('name').limit(12),
       ])
 

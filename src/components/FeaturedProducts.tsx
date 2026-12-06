@@ -41,11 +41,13 @@ function useSectionReveal() {
   return { sectionRef, visible }
 }
 
-export function FeaturedProductCard({ product, index, revealed, onAdded }: {
+export function FeaturedProductCard({ product, index, revealed, onAdded, arrivalMeta, tiltMaxDegrees = MAX_TILT_DEGREES }: {
   product: FeaturedProduct
   index: number
   revealed: boolean
   onAdded: () => void
+  arrivalMeta?: { index: number; label: string }
+  tiltMaxDegrees?: number
 }) {
   const cardRef = useRef<HTMLElement>(null)
   const [wishlisted, setWishlisted] = useState(() => readWishlist().includes(product.id))
@@ -56,8 +58,8 @@ export function FeaturedProductCard({ product, index, revealed, onAdded }: {
     const rect = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width
     const y = (event.clientY - rect.top) / rect.height
-    const tiltX = (0.5 - y) * MAX_TILT_DEGREES * 2
-    const tiltY = (x - 0.5) * MAX_TILT_DEGREES * 2
+    const tiltX = (0.5 - y) * tiltMaxDegrees * 2
+    const tiltY = (x - 0.5) * tiltMaxDegrees * 2
     event.currentTarget.style.setProperty('--tilt-x', `${tiltX}deg`)
     event.currentTarget.style.setProperty('--tilt-y', `${tiltY}deg`)
     event.currentTarget.style.setProperty('--spot-x', `${x * 100}%`)
@@ -128,6 +130,7 @@ export function FeaturedProductCard({ product, index, revealed, onAdded }: {
         ) : (
           <div className="featured-card__placeholder"><span>THE TOY PITSHOP</span><b>{product.category}</b></div>
         )}
+        {arrivalMeta && <span className="new-arrivals__race-number" aria-hidden="true">{String(arrivalMeta.index).padStart(2, '0')}</span>}
         {product.badge && <span className={`featured-card__badge featured-card__badge--${product.badge.toLowerCase().replaceAll(' ', '-')}`}>{product.badge === 'SALE' && product.discountPercent ? `SALE ${product.discountPercent}% OFF` : product.badge}</span>}
         <button className={`featured-card__wishlist ${wishlisted ? 'is-active' : ''}`} type="button" onClick={handleWishlist} aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`} aria-pressed={wishlisted}>
           <Heart size={17} fill={wishlisted ? 'currentColor' : 'none'} />
@@ -140,6 +143,7 @@ export function FeaturedProductCard({ product, index, revealed, onAdded }: {
         </div>
       </div>
       <div className="featured-card__content">
+        {arrivalMeta && <div className="new-arrivals__age">{arrivalMeta.label}</div>}
         <div className="featured-card__eyebrow"><span>{product.category}</span><span>{product.brand}</span></div>
         <h3><a href={`/products/${product.slug}`}>{product.name}</a></h3>
         <div className="featured-card__details">
