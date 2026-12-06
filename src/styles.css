@@ -630,3 +630,70 @@
   .hero-showcase-copy { max-width: 540px; }
   .hero-showcase-copy>p { max-width: 440px; }
 }
+
+
+/* Interactive hero copy: restrained motorsport-inspired hover treatment. */
+.hero-showcase-copy {
+  isolation: isolate;
+  border-radius: 14px;
+  transition: transform .45s cubic-bezier(.2,.75,.25,1);
+}
+.hero-showcase-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -16px -20px;
+  border: 1px solid rgba(237,37,44,0);
+  border-radius: 14px;
+  background: linear-gradient(115deg, rgba(237,37,44,0), rgba(237,37,44,0));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .4s ease, border-color .4s ease, box-shadow .4s ease, background .4s ease;
+}
+.hero-showcase-copy:hover::before {
+  opacity: 1;
+  border-color: rgba(237,37,44,.38);
+  background: linear-gradient(115deg, rgba(237,37,44,.055), rgba(237,37,44,0) 68%);
+  box-shadow: 0 0 28px rgba(237,37,44,.09), inset 0 0 22px rgba(237,37,44,.035);
+}
+.hero-showcase-copy h1,
+.hero-showcase-copy .hero-kicker,
+.hero-showcase-copy>p {
+  transition: transform .42s cubic-bezier(.2,.75,.25,1), text-shadow .42s ease, color .3s ease;
+}
+.hero-showcase-copy:hover h1 {
+  transform: translateY(-3px) scale(1.012);
+}
+.hero-showcase-copy:hover h1 em {
+  text-shadow: 0 0 18px rgba(237,37,44,.32);
+}
+.hero-showcase-copy:hover .hero-kicker {
+  transform: translateY(-2px);
+}
+.hero-showcase-copy:hover>p {
+  transform: translateY(-1px);
+}
+.hero-showcase .hero-actions .button {
+  transition: transform .28s ease, box-shadow .28s ease, background-color .28s ease, border-color .28s ease;
+}
+.hero-showcase .hero-actions .button:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0,0,0,.28), 0 0 18px rgba(237,37,44,.16);
+}
+.hero-showcase .hero-actions .button-primary:hover {
+  background-color: #ff383e;
+}
+.hero-showcase .hero-actions .button-ghost:hover {
+  border-color: rgba(237,37,44,.8);
+  background-color: rgba(237,37,44,.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-showcase-copy,
+  .hero-showcase-copy::before,
+  .hero-showcase-copy h1,
+  .hero-showcase-copy .hero-kicker,
+  .hero-showcase-copy>p,
+  .hero-showcase .hero-actions .button {
+    transition: none !important;
+  }
+}
