@@ -12,8 +12,8 @@ type ProductRow = {
   name: string
   sku: string | null
   price: number
-  stock_quantity: number
-  image_url: string | null
+  stock: number
+  images: string[]
   created_at: string
 }
 
@@ -22,12 +22,16 @@ type DashboardData = {
   categories: number
   brands: number
   subscribers: number
+  revenue: number
+  ordersToday: number
+  pendingOrders: number
   lowStock: ProductRow[]
   recentProducts: ProductRow[]
 }
 
 const emptyData: DashboardData = {
   products: 0, categories: 0, brands: 0, subscribers: 0,
+  revenue: 0, ordersToday: 0, pendingOrders: 0,
   lowStock: [], recentProducts: [],
 }
 
@@ -53,21 +57,24 @@ export function AdminDashboard() {
     if (!client) return
     setLoading(true)
     setError('')
-    const [products, categories, brands, subscribers, lowStock, recentProducts] = await Promise.all([
+    const [products, categories, brands, subscribers, orders, pendingOrders, paidOrders, lowStock, recentProducts] = await Promise.all([
       client.from('products').select('id', { count: 'exact', head: true }),
       client.from('categories').select('id', { count: 'exact', head: true }),
       client.from('brands').select('id', { count: 'exact', head: true }),
-      client.from('newsletter_subscribers').select('id', { count: 'exact', head: true }),
+      client.from('subscribers').select('id', { count: 'exact', head: true }),
+      client.from('orders').select('id', { count: 'exact', head: true }).gte('created_at', new Date(new Date().setHours(0,0,0,0)).toISOString()),
+      client.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+      client.from('orders').select('total').eq('payment_status', 'paid').gte('created_at', new Date(Date.now() - 30 * 86400000).toISOString()),
       client.from('products')
-        .select('id,name,sku,price,stock_quantity,image_url,created_at')
-        .lte('stock_quantity', 5).order('stock_quantity', { ascending: true }).limit(6),
+        .select('id,name,sku,price,stock,images,created_at')
+        .lte('stock', 5).order('stock', { ascending: true }).limit(6),
       client.from('products')
-        .select('id,name,sku,price,stock_quantity,image_url,created_at')
+        .select('id,name,sku,price,stock,images,created_at')
         .order('created_at', { ascending: false }).limit(6),
     ])
 
     const firstError = products.error || categories.error || brands.error ||
-      subscribers.error || lowStock.error || recentProducts.error
+      subscribers.error || orders.error || pendingOrders.error || paidOrders.error || lowStock.error || recentProducts.error
     if (firstError) {
       setError(firstError.message)
       setLoading(false)
@@ -79,6 +86,9 @@ export function AdminDashboard() {
       categories: categories.count ?? 0,
       brands: brands.count ?? 0,
       subscribers: subscribers.count ?? 0,
+      revenue: (paidOrders.data ?? []).reduce((sum, order) => sum + Number(order.total ?? 0), 0),
+      ordersToday: orders.count ?? 0,
+      pendingOrders: pendingOrders.count ?? 0,
       lowStock: (lowStock.data ?? []) as ProductRow[],
       recentProducts: (recentProducts.data ?? []) as ProductRow[],
     })
@@ -154,10 +164,12 @@ export function AdminDashboard() {
   )
 
   const stats = [
-    { label: 'Total products', value: data.products, icon: Package, note: 'All catalogue items' },
-    { label: 'Categories', value: data.categories, icon: Layers3, note: 'Store collections' },
-    { label: 'Brands', value: data.brands, icon: Tag, note: 'Listed manufacturers' },
+    { label: 'Total revenue', value: money(data.revenue), icon: Activity, note: 'Paid orders · last 30 days' },
+    { label: 'Orders today', value: data.ordersToday, icon: Package, note: 'Orders received today' },
+    { label: 'Total products', value: data.products, icon: CarFront, note: 'All catalogue items' },
+    { label: 'Low stock', value: data.lowStock.length, icon: Boxes, note: 'At or below 5 units' },
     { label: 'Subscribers', value: data.subscribers, icon: Mail, note: 'Newsletter audience' },
+    { label: 'Pending orders', value: data.pendingOrders, icon: Clock3, note: 'Awaiting confirmation' },
   ]
 
   return (
@@ -197,20 +209,20 @@ export function AdminDashboard() {
               const Icon = stat.icon
               return <article className="admin-stat-card" key={stat.label}>
                 <div className="admin-stat-top"><span>{stat.label}</span><i><Icon size={18} /></i></div>
-                <strong>{loading ? '—' : stat.value.toLocaleString('en-IN')}</strong>
+                <strong>{loading ? '—' : typeof stat.value === 'number' ? stat.value.toLocaleString('en-IN') : stat.value}</strong>
                 <small><span className="admin-stat-dot" />{stat.note}</small>
                 <div className="admin-stat-index">0{index + 1}</div>
               </article>
             })}
           </div>
 
-          <div className="admin-section-heading"><div><span className="admin-eyebrow">INVENTORY HEALTH</span><h2>Stock attention</h2></div><span className="admin-section-caption">5 OR FEWER UNITS</span></div>
+          <div className="admin-section-heading"><div><span className="admin-eyebrow">INVENTORY HEALTH</span><h2>Stock attention</h2></div><span className="admin-section-caption">LOW-STOCK THRESHOLD</span></div>
           <section className="admin-panel">
             <div className="admin-panel-heading"><div><Boxes size={18} /><b>Low stock products</b></div><span className="admin-count-pill">{data.lowStock.length} ITEMS</span></div>
             {loading ? <div className="admin-table-state">Loading inventory…</div> : data.lowStock.length === 0 ? (
-              <div className="admin-empty"><CheckCircle2 size={21} /><div><b>Inventory looks healthy</b><p>No products are currently at or below 5 units.</p></div></div>
+              <div className="admin-empty"><CheckCircle2 size={21} /><div><b>Inventory looks healthy</b><p>No products are currently at or below their low-stock limit.</p></div></div>
             ) : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>PRICE</th><th>AVAILABLE</th><th>STATUS</th></tr></thead><tbody>
-              {data.lowStock.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.image_url ? <img src={product.image_url} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td><b>{product.stock_quantity}</b></td><td><span className={product.stock_quantity === 0 ? 'admin-stock-badge out' : 'admin-stock-badge low'}>{product.stock_quantity === 0 ? 'OUT OF STOCK' : 'LOW STOCK'}</span></td></tr>)}
+              {data.lowStock.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.images?.[0] ? <img src={product.images[0]} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td><b>{product.stock}</b></td><td><span className={product.stock === 0 ? 'admin-stock-badge out' : 'admin-stock-badge low'}>{product.stock_quantity === 0 ? 'OUT OF STOCK' : 'LOW STOCK'}</span></td></tr>)}
             </tbody></table></div>}
           </section>
 
@@ -220,7 +232,7 @@ export function AdminDashboard() {
             {loading ? <div className="admin-table-state">Loading products…</div> : data.recentProducts.length === 0 ? (
               <div className="admin-empty"><Package size={21} /><div><b>Your catalogue is ready for its first product</b><p>New products will appear here as they are added.</p></div></div>
             ) : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>PRICE</th><th>STOCK</th><th>ADDED</th></tr></thead><tbody>
-              {data.recentProducts.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.image_url ? <img src={product.image_url} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td>{product.stock_quantity}</td><td>{dateLabel(product.created_at)}</td></tr>)}
+              {data.recentProducts.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.images?.[0] ? <img src={product.images[0]} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td>{product.stock}</td><td>{dateLabel(product.created_at)}</td></tr>)}
             </tbody></table></div>}
           </section>
 
