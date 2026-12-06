@@ -50,7 +50,7 @@ create policy "Admins can read newsletter subscribers"
   on public.newsletter_subscribers for select to authenticated
   using ((select public.is_admin()));
 
-grant select on public.admin_users, public.products, public.categories, public.brands,
+grant select on public.products, public.categories, public.brands,
   public.newsletter_subscribers to authenticated;
 
 notify pgrst, 'reload schema';
