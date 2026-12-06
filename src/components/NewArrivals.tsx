@@ -174,7 +174,7 @@ export function NewArrivals({ products, loading, error, demoMode }: {
           onLostPointerCapture={stopDragging}
           onClickCapture={event => { if (dragRef.current.moved) { event.preventDefault(); event.stopPropagation(); dragRef.current.moved = false } }}
         >
-          {catalogue.map(({ product, days, label }, index) => (
+          {catalogue.map(({ product, label }, index) => (
             <li className={`new-arrivals__slide ${activeIndex === index ? 'is-centered' : ''}`} key={product.id}>
               <FeaturedProductCard
                 product={product}
