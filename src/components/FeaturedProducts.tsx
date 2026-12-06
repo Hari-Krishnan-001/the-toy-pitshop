@@ -183,7 +183,7 @@ export function FeaturedProducts({ products, loading, error, demoMode }: {
         .map(mapFeaturedProduct)
     }
     return demoMode ? featuredProductSamples : []
-  }, [products, loading, error])
+  }, [products, demoMode])
 
   const filteredProducts = useMemo(() => catalogue.filter(product => {
     if (activeFilter === 'ALL') return true
@@ -243,7 +243,9 @@ export function FeaturedProducts({ products, loading, error, demoMode }: {
 
       {error && <p className="featured-products__error" role="status">Some catalogue details are temporarily unavailable.</p>}
 
-      {loading ? (
+      {error && !displayed.length ? (
+        <div className="featured-products__error-state" role="status">Some catalogue details are temporarily unavailable.</div>
+      ) : loading ? (
         <div className="featured-products__grid" aria-label="Loading featured products">
           {Array.from({ length: 8 }).map((_, index) => <SkeletonCard key={index} />)}
         </div>
