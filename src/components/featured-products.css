@@ -291,9 +291,10 @@
 .featured-card__price strong { color:#fff; font-size:16px; font-weight:800; }
 .featured-card__price del { color:#777; font-size:10px; }
 .featured-card__stock { color:#e16b65; font-size:8px; font-weight:800; letter-spacing:.6px; }
-.featured-card__mobile-add { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:35px; margin-top:11px; border:1px solid #632421; border-radius:4px; background:#b91f1b; color:#fff; font-size:8px; font-weight:900; letter-spacing:.9px; cursor:pointer; }
+.featured-card__mobile-add { display:none; align-items:center; justify-content:center; gap:8px; width:100%; min-height:35px; margin-top:11px; border:1px solid #632421; border-radius:4px; background:#b91f1b; color:#fff; font-size:8px; font-weight:900; letter-spacing:.9px; cursor:pointer; }
 .featured-card__mobile-add:disabled { background:#333; border-color:#444; color:#999; cursor:not-allowed; }
 .featured-products__error { margin:0 0 14px; color:#e7a09c; font-size:11px; }
+.featured-products__error-state { min-height:150px; display:grid; place-items:center; padding:24px; border:1px dashed #49302f; color:#e7a09c; text-align:center; font-size:11px; }
 .featured-products__empty { min-height:150px; border-color:#49302f; background:radial-gradient(ellipse at 20% 50%,rgba(230,59,53,.08),transparent 45%),#111; }
 .featured-products__empty p { font-size:21px; }
 .featured-products__toast {
@@ -375,7 +376,7 @@
   .featured-card__content { padding:10px; }
   .featured-card h3 { font-size:15px; min-height:36px; }
   .featured-card__image-cta { display:none; }
-  .featured-card__mobile-add { min-height:34px; }
+  .featured-card__mobile-add { display:flex; min-height:34px; }
   .featured-card { transform:none; }
   .featured-card:active { transform:scale(.985); }
   .featured-products__filters { width:100%; --filter-gap:3px; gap:var(--filter-gap); }
