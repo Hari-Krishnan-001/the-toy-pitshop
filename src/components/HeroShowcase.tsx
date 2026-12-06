@@ -77,6 +77,7 @@ export function HeroShowcase() {
     </video>
     <div className="hero-video-shade hero-launch-shade" />
     <div className="hero-showcase-copy hero-launch-copy">
+      <span className="hero-launch-speed-lines" aria-hidden="true" />
       <span className="hero-kicker hero-launch-eyebrow" aria-label="DIE-CAST · RC CARS · COLLECTIBLES">
         <span>DIE-CAST</span><i aria-hidden="true">·</i><span>RC CARS</span><i aria-hidden="true">·</i><span>COLLECTIBLES</span>
       </span>
