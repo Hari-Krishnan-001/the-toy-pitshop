@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getCartCount } from '../lib/storefront'
 import { supabase } from '../lib/supabase'
-import { ChevronDown, CircleHelp, Heart, LogOut, MapPin, Menu, Package, ShoppingCart, UserRound, X } from 'lucide-react'
+import { ChevronDown, CircleHelp, Heart, LogOut, MapPin, Menu, Package, Search, ShoppingCart, UserRound, X } from 'lucide-react'
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
