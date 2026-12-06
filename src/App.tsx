@@ -15,7 +15,7 @@ function EmptyState({ label }: { label: string }) {
   return <div className="empty-state"><span className="empty-icon">✳</span><p>{label}</p><small>New additions will appear here when published.</small></div>
 }
 export default function App() {
-  const { categories, featured, newArrivals, brands, loading, error, demoMode } = useHomeData()
+  const { categories, featured, newArrivals, loading, error, demoMode } = useHomeData()
   const [newsletterStatus, setNewsletterStatus] = useState('')
   async function subscribe(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -39,11 +39,6 @@ export default function App() {
           {category.image_url && <img src={category.image_url} alt="" loading="lazy" />}
           <div className="home-category-shade" /><div className="home-category-copy"><h2>{index===0?'DIE-CAST':'RC CARS'}<em>{index===0?'MODEL CARS':'REMOTE CONTROL'}</em></h2><p>{category.description || (index===0?'Collector-grade scale models from top global brands.':'High-performance RC cars built for speed and control.')}</p><span className="button button-primary">EXPLORE {index===0?'DIE-CAST':'RC CARS'} <ArrowRight size={14}/></span></div>
         </a>)}
-      </section>
-
-      <section className="home-section home-brands">
-        <SectionHeading title="▰ SHOP BY BRAND" link="/brands"/>
-        {loading?<div className="brand-list"><span>LOADING BRANDS</span></div>:brands.length?<div className="brand-list">{brands.map(brand=><a href={`/brands/${brand.slug}`} key={brand.id}>{brand.logo_url?<img src={brand.logo_url} alt={brand.name} loading="lazy"/>:<span>{brand.name}</span>}</a>)}</div>:<EmptyState label="Brand partners will be listed here."/>}
       </section>
 
       <section className="home-benefits">
