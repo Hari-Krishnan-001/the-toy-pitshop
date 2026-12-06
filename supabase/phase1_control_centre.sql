@@ -184,6 +184,35 @@ create table if not exists public.subscribers (
   created_at timestamptz not null default now()
 );
 
+-- Keep the existing storefront newsletter form and admin subscriber list in sync.
+create or replace function private.sync_legacy_newsletter_subscriber()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  insert into public.subscribers (email, status)
+  values (lower(trim(new.email)), 'subscribed')
+  on conflict (email) do update set status = 'subscribed';
+  return new;
+end;
+$;
+revoke all on function private.sync_legacy_newsletter_subscriber() from public, anon, authenticated;
+
+do $
+begin
+  if to_regclass('public.newsletter_subscribers') is not null
+     and exists (
+       select 1 from information_schema.columns
+       where table_schema = 'public' and table_name = 'newsletter_subscribers' and column_name = 'email'
+     ) then
+    execute 'drop trigger if exists tp_sync_newsletter_subscriber on public.newsletter_subscribers';
+    execute 'create trigger tp_sync_newsletter_subscriber after insert on public.newsletter_subscribers for each row execute function private.sync_legacy_newsletter_subscriber()';
+    execute 'insert into public.subscribers (email) select distinct lower(trim(email)) from public.newsletter_subscribers where email is not null and trim(email) <> '''' on conflict (email) do nothing';
+  end if;
+end $;
+
 create table if not exists public.banners (
   id uuid primary key default gen_random_uuid(),
   title text not null default 'LIMITED TIME OFFER',
