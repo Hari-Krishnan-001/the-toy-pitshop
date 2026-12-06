@@ -27,9 +27,10 @@
   overflow:hidden;
   opacity:0;
   transform:translateX(-18px);
-  transition:opacity .55s ease,transform .72s var(--na-ease);
+  clip-path:inset(0 100% 0 0);
+  transition:opacity .55s ease,transform .72s var(--na-ease),clip-path .78s var(--na-ease);
 }
-.new-arrivals.is-visible .new-arrivals__heading h2 { opacity:1; transform:translateX(0); }
+.new-arrivals.is-visible .new-arrivals__heading h2 { opacity:1; transform:translateX(0);clip-path:inset(0 0 0 0); }
 .new-arrivals__slash {
   width:15px;height:8px;flex:0 0 15px;background:var(--na-red);
   transform:skewX(-22deg) scaleX(0);transform-origin:left;
@@ -121,7 +122,7 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .new-arrivals *, .new-arrivals *::before, .new-arrivals *::after { animation:none;transition:none;scroll-behavior:auto; }
-  .new-arrivals__heading h2 { opacity:1;transform:none; }
+  .new-arrivals__heading h2 { opacity:1;transform:none;clip-path:inset(0 0 0 0); }
   .new-arrivals__slash { transform:skewX(-22deg) scaleX(1); }
   .new-arrivals__slide { opacity:1;transform:none; }
   .new-arrivals__race-number { transform:none; }
