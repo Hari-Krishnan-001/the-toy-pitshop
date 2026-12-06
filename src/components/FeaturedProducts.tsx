@@ -40,7 +40,7 @@ function useSectionReveal() {
   return { sectionRef, visible }
 }
 
-function ProductCard({ product, index, revealed, onAdded }: {
+export function FeaturedProductCard({ product, index, revealed, onAdded }: {
   product: FeaturedProduct
   index: number
   revealed: boolean
@@ -241,7 +241,7 @@ export function FeaturedProducts({ products, loading, error, demoMode }: {
         <span className="featured-products__indicator" style={{ '--active-filter': filters.indexOf(activeFilter) } as React.CSSProperties} aria-hidden="true" />
       </div>
 
-      {error && !displayed.length ? (
+      {error ? (
         <div className="featured-products__error-state" role="status">Some catalogue details are temporarily unavailable.</div>
       ) : loading ? (
         <div className="featured-products__grid" aria-label="Loading featured products">
@@ -250,7 +250,7 @@ export function FeaturedProducts({ products, loading, error, demoMode }: {
       ) : displayed.length ? (
         <div className={`featured-products__grid ${filtering ? 'is-filtering' : ''}`} aria-live="polite">
           {displayed.map((product, index) => (
-            <ProductCard key={product.id} product={product} index={index} revealed={visible} onAdded={showToast} />
+            <FeaturedProductCard key={product.id} product={product} index={index} revealed={visible} onAdded={showToast} />
           ))}
         </div>
       ) : (
