@@ -130,7 +130,7 @@
   background:linear-gradient(155deg,#171717,#101010 72%);
   transform:perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y)) translateY(0);
   transform-style:preserve-3d;
-  transition:transform .36s var(--fp-ease),border-color .32s ease,box-shadow .32s ease,opacity .5s var(--fp-ease),filter .5s var(--fp-ease);
+  transition:transform var(--fp-duration) var(--fp-ease),border-color .32s ease,box-shadow .32s ease,opacity .5s var(--fp-ease),filter .5s var(--fp-ease);
   opacity:0;
   filter:blur(7px);
 }
