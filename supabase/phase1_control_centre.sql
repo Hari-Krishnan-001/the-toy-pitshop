@@ -66,7 +66,7 @@ grant execute on function public.is_staff_or_admin() to authenticated;
 -- Users can edit profile details but cannot promote themselves.
 revoke update on public.profiles from authenticated;
 grant select on public.profiles to authenticated;
-grant update (full_name, phone, avatar_url, updated_at) on public.profiles to authenticated;
+grant update (full_name, phone, avatar_url, updated_at, role) on public.profiles to authenticated;
 
 -- 2) Store catalogue
 create table if not exists public.categories (
@@ -279,7 +279,7 @@ create policy tp_profiles_update_self_or_admin on public.profiles for update to 
   with check ((id = (select auth.uid()) and role = (select private.current_user_role())) or (select public.is_admin()));
 
 create policy tp_categories_public_read on public.categories for select to anon, authenticated
-  using (is_active or (select public.is_staff_or_admin()));
+  using (is_active or case when (select auth.uid()) is null then false else (select public.is_staff_or_admin()) end);
 create policy tp_categories_staff_manage on public.categories for all to authenticated
   using ((select public.is_staff_or_admin())) with check ((select public.is_staff_or_admin()));
 
@@ -289,7 +289,7 @@ create policy tp_brands_staff_manage on public.brands for all to authenticated
   using ((select public.is_staff_or_admin())) with check ((select public.is_staff_or_admin()));
 
 create policy tp_products_public_read on public.products for select to anon, authenticated
-  using ((status = 'published' and deleted_at is null) or (select public.is_staff_or_admin()));
+  using ((status = 'published' and deleted_at is null) or case when (select auth.uid()) is null then false else (select public.is_staff_or_admin()) end);
 create policy tp_products_staff_manage on public.products for all to authenticated
   using ((select public.is_staff_or_admin())) with check ((select public.is_staff_or_admin()));
 
@@ -318,13 +318,13 @@ create policy tp_subscribers_staff_manage on public.subscribers for all to authe
   using ((select public.is_staff_or_admin())) with check ((select public.is_staff_or_admin()));
 
 create policy tp_banners_public_read on public.banners for select to anon, authenticated
-  using (is_active and (starts_at is null or starts_at <= now()) and (ends_at is null or ends_at >= now())
-    or (select public.is_staff_or_admin()));
+  using ((is_active and (starts_at is null or starts_at <= now()) and (ends_at is null or ends_at >= now()))
+    or case when (select auth.uid()) is null then false else (select public.is_staff_or_admin()) end);
 create policy tp_banners_staff_manage on public.banners for all to authenticated
   using ((select public.is_staff_or_admin())) with check ((select public.is_staff_or_admin()));
 
 create policy tp_reviews_public_read on public.reviews for select to anon, authenticated
-  using (is_approved or (select public.is_staff_or_admin()));
+  using (is_approved or case when (select auth.uid()) is null then false else (select public.is_staff_or_admin()) end);
 create policy tp_reviews_staff_manage on public.reviews for all to authenticated
   using ((select public.is_staff_or_admin())) with check ((select public.is_staff_or_admin()));
 
@@ -387,7 +387,7 @@ insert into public.products
 select v.name, v.slug, v.sku, v.description, v.description, c.id, b.id, v.scale, v.price, v.sale_price,
        v.stock, v.stock, 5, '{}'::text[], v.featured, v.is_new, v.is_new, true, 'published'
 from (values
-  ('Nissan GT-R R35', 'nissan-gt-r-r35', 'TP-DM-001', 'Collector-grade GT-R scale model.', 'die-cast', 'hot-wheels', '1:Fast', 799::numeric, 699::numeric, 12, true, true),
+  ('Nissan GT-R R35', 'nissan-gt-r-r35', 'TP-DM-001', 'Collector-grade GT-R scale model.', 'die-cast', 'hot-wheels', '1:64', 799::numeric, 699::numeric, 12, true, true),
   ('Porsche 911 GT3 RS', 'porsche-911-gt3-rs', 'TP-DM-002', 'Detailed sports car model.', 'die-cast', 'maisto', '1:24', 1499, null, 7, true, true),
   ('Lamborghini Aventador', 'lamborghini-aventador', 'TP-DM-003', 'Premium supercar miniature.', 'die-cast', 'bburago', '1:24', 1299, 1199, 4, true, false),
   ('Ford Mustang GT', 'ford-mustang-gt', 'TP-DM-004', 'Classic American muscle model.', 'die-cast', 'maisto', '1:24', 999, null, 18, false, false),
