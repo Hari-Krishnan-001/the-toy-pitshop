@@ -1019,3 +1019,18 @@
   }
   .hero-launch-collection::after { display: none; }
 }
+
+
+@media (hover: none), (pointer: coarse) {
+  .hero-showcase .hero-actions .hero-launch-button:hover {
+    transform: none;
+    box-shadow: none;
+  }
+  .hero-showcase .hero-actions .hero-launch-button.button-primary:hover {
+    background-color: inherit;
+  }
+  .hero-showcase .hero-actions .hero-launch-button.button-ghost:hover {
+    border-color: inherit;
+    background-color: inherit;
+  }
+}
