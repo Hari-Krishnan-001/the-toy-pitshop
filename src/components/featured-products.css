@@ -61,7 +61,8 @@
   position:relative;
   display:flex;
   align-items:center;
-  gap:7px;
+  --filter-gap:7px;
+  gap:var(--filter-gap);
   width:max-content;
   max-width:100%;
   margin:0 0 18px;
@@ -99,7 +100,7 @@
   width:calc((100% - 6px - 21px) / 4);
   border-radius:4px;
   background:var(--fp-red);
-  transform:translateX(calc(var(--active-filter, 0) * (100% + 7px)));
+  transform:translateX(calc(var(--active-filter, 0) * (100% + var(--filter-gap))));
   transition:transform .42s var(--fp-ease);
   pointer-events:none;
 }
@@ -377,7 +378,7 @@
   .featured-card__mobile-add { min-height:34px; }
   .featured-card { transform:none; }
   .featured-card:active { transform:scale(.985); }
-  .featured-products__filters { width:100%; gap:3px; }
+  .featured-products__filters { width:100%; --filter-gap:3px; gap:var(--filter-gap); }
   .featured-products__filters button { flex:1; min-width:0; padding-inline:5px; }
   .featured-products__indicator { width:calc((100% - 6px - 9px) / 4); }
 }
@@ -393,3 +394,7 @@
   .featured-products__toast { transition:none; }
   .featured-cart-flight { display:none; }
 }
+
+/* The navbar keeps its existing geometry; only the cart count receives feedback. */
+.cart-count.is-bumping { animation:fp-cart-bump .42s var(--fp-ease); }
+@keyframes fp-cart-bump { 0%,100% { transform:scale(1); } 45% { transform:scale(1.28); } }
