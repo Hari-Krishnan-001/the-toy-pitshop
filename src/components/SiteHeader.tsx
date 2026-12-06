@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { Heart, Menu, Search, ShoppingCart, UserRound, X } from 'lucide-react'
-import { CarMark } from './CarMark'
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
   return <header className="site-header">
-    <a href="/" className="brand-lockup" aria-label="The Toy Pitshop home"><CarMark/><span>THE TOY <b>PITSHOP</b><small>COLLECT THE THRILL</small></span></a>
+    <a href="/" className="brand-lockup" aria-label="The Toy Pitshop home"><img className="brand-logo-image" src="/assets/login%20page%20logo.webp" alt="The Toy Pitshop — Collect the Thrill" /></a>
     <button className="mobile-menu" onClick={()=>setOpen(!open)} aria-label={open?'Close menu':'Open menu'} aria-expanded={open}>{open?<X/>:<Menu/>}</button>
     <nav className={open?'main-nav is-open':'main-nav'} aria-label="Main navigation">
       <a className="active" href="/">HOME</a><a href="/category/die-cast">DIE-CAST⌄</a><a href="/category/rc-cars">RC CARS⌄</a><a href="/brands">BRANDS</a>
