@@ -116,7 +116,7 @@ create table if not exists public.products (
   brand_id uuid references public.brands(id) on delete set null,
   scale text,
   price numeric(12,2) not null default 0 check (price >= 0),
-  sale_price numeric(12,2) check (sale_price is null or sale_price >= 0),
+  sale_price numeric(12,2),
   stock integer not null default 0 check (stock >= 0),
   low_stock_threshold integer not null default 5 check (low_stock_threshold >= 0),
   images text[] not null default '{}',
