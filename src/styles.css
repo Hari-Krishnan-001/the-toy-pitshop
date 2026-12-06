@@ -776,7 +776,7 @@
   --launch-button-delay: 1.72s;
   --launch-button-stagger: .14s;
   --launch-glitch-duration: 220ms;
-  --launch-shine-duration: 1.05s;
+  --launch-shine-duration: 5.6s;
   --launch-parallax-strength: 1;
   overflow: clip;
 }
@@ -797,7 +797,7 @@
   gap: .72em;
   letter-spacing: .08em;
   opacity: 0;
-  animation: launch-eyebrow-in .72s var(--launch-ease) var(--launch-eyebrow-delay) forwards;
+  animation: launch-eyebrow-in .72s var(--launch-ease) var(--launch-eyebrow-delay) backwards;
 }
 .hero-launch-eyebrow i {
   color: var(--launch-red);
@@ -831,8 +831,8 @@
 }
 .hero-launch-fuel .hero-letter {
   display: inline-block;
-  transform: translateY(115%);
-  animation: launch-letter-rise .66s var(--launch-ease) calc(var(--launch-fuel-delay) + var(--letter-index) * var(--launch-fuel-stagger)) forwards;
+  transform: translateY(0);
+  animation: launch-letter-rise .66s var(--launch-ease) calc(var(--launch-fuel-delay) + var(--letter-index) * var(--launch-fuel-stagger)) backwards;
 }
 @keyframes launch-letter-rise {
   to { transform: translateY(0); }
@@ -841,10 +841,10 @@
   position: relative;
   display: inline-block;
   color: var(--launch-red);
-  transform: translate3d(-48px, 0, 0) skewX(-18deg);
-  filter: blur(9px);
-  opacity: 0;
-  animation: launch-drift-stop .72s var(--launch-ease) var(--launch-collection-delay) forwards;
+  transform: none;
+  filter: none;
+  opacity: 1;
+  animation: launch-drift-stop .72s var(--launch-ease) var(--launch-collection-delay) backwards;
   text-shadow: 0 0 0 rgba(237,37,44,0);
 }
 @keyframes launch-drift-stop {
@@ -866,14 +866,14 @@
   animation: launch-paint-shine var(--launch-shine-duration) ease-in-out 2.05s infinite;
 }
 @keyframes launch-paint-shine {
-  0%, 65% { background-position: 130% 0; }
+  0%, 80% { background-position: 130% 0; }
   100% { background-position: -130% 0; }
 }
 .hero-launch-description {
-  opacity: 0;
-  filter: blur(7px);
-  transform: translateY(14px);
-  animation: launch-copy-in .58s var(--launch-ease) var(--launch-copy-delay) forwards;
+  opacity: 1;
+  filter: none;
+  transform: none;
+  animation: launch-copy-in .58s var(--launch-ease) var(--launch-copy-delay) backwards;
 }
 @keyframes launch-copy-in {
   to { opacity: 1; filter: blur(0); transform: translateY(0); }
@@ -890,9 +890,9 @@
   justify-content: center;
   gap: 14px;
   overflow: hidden;
-  opacity: 0;
-  transform: translateY(18px) scale(.96);
-  animation: launch-button-in .52s var(--launch-ease) calc(var(--launch-button-delay) + var(--button-index, 0) * var(--launch-button-stagger)) forwards;
+  opacity: 1;
+  transform: none;
+  animation: launch-button-in .52s var(--launch-ease) calc(var(--launch-button-delay) + var(--button-index, 0) * var(--launch-button-stagger)) backwards;
   transition: transform .22s var(--launch-ease), box-shadow .22s ease, background-color .22s ease;
   will-change: transform;
 }
