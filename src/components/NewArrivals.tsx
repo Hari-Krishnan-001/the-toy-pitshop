@@ -6,8 +6,6 @@ import type { Product } from '../types/store'
 import { FeaturedProductCard } from './FeaturedProducts'
 import './new-arrivals.css'
 
-const EASE = 'cubic-bezier(.2,.9,.2,1)'
-
 function daysSince(date?: string) {
   if (!date) return Number.POSITIVE_INFINITY
   const timestamp = new Date(date).getTime()
@@ -64,7 +62,7 @@ export function NewArrivals({ products, loading, error, demoMode }: {
         const mapped = mapFeaturedProduct(product)
         const fresh = days <= 30
         return {
-          product: { ...mapped, badge: fresh && product.stock_quantity > 0 ? 'NEW' as const : mapped.badge === 'NEW' ? null : mapped.badge },
+          product: { ...mapped, badge: fresh ? 'NEW' as const : mapped.badge === 'NEW' ? null : mapped.badge },
           days,
           label: arrivalLabel(days),
         }
@@ -115,6 +113,7 @@ export function NewArrivals({ products, loading, error, demoMode }: {
 
   function handlePointerDown(event: React.PointerEvent<HTMLUListElement>) {
     if (event.pointerType !== 'mouse' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    if ((event.target as HTMLElement).closest('button')) return
     const track = trackRef.current
     if (!track) return
     dragRef.current = { active: true, startX: event.clientX, scrollLeft: track.scrollLeft, moved: false }
@@ -173,6 +172,7 @@ export function NewArrivals({ products, loading, error, demoMode }: {
           onPointerUp={stopDragging}
           onPointerCancel={stopDragging}
           onLostPointerCapture={stopDragging}
+          onClickCapture={event => { if (dragRef.current.moved) { event.preventDefault(); event.stopPropagation(); dragRef.current.moved = false } }}
         >
           {catalogue.map(({ product, days, label }, index) => (
             <li className={`new-arrivals__slide ${activeIndex === index ? 'is-centered' : ''}`} key={product.id}>
@@ -181,7 +181,7 @@ export function NewArrivals({ products, loading, error, demoMode }: {
                 index={index}
                 revealed={visible}
                 onAdded={showToast}
-                arrivalMeta={{ index: index + 1, label: days <= 30 ? label : 'RECENT ADDITION' }}
+                arrivalMeta={{ index: index + 1, label }}
               />
             </li>
           ))}
