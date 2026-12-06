@@ -4,8 +4,8 @@ import { supabase } from './lib/supabase'
 import { SiteHeader } from './components/SiteHeader'
 import { HeroShowcase } from './components/HeroShowcase'
 import { SiteFooter } from './components/SiteFooter'
-import { ProductCard } from './components/ProductCard'
 import { FeaturedProducts } from './components/FeaturedProducts'
+import { NewArrivals } from './components/NewArrivals'
 import { useHomeData } from './hooks/useHomeData'
 
 function SectionHeading({ title, link }: { title: string; link?: string }) {
@@ -42,10 +42,7 @@ export default function App() {
       </section>
 
 
-      <section className="home-section home-arrivals">
-        <SectionHeading title="▰ NEW ARRIVALS" link="/shop?filter=new"/>
-        {loading?<div className="product-grid">{Array.from({length:8}).map((_,i)=><div className="product-skeleton" key={i}/>)}</div>:newArrivals.length?<div className="product-grid home-product-grid">{newArrivals.map(product=><ProductCard product={product} key={product.id}/>)}</div>:<EmptyState label="New arrivals will appear here."/>}
-      </section>
+      <NewArrivals products={newArrivals} loading={loading} error={error} demoMode={demoMode} />
 
       <section className="offer-banner">
         <div className="offer-checker" />
