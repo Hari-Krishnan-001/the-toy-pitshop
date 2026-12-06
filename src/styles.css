@@ -1027,10 +1027,10 @@
     box-shadow: none;
   }
   .hero-showcase .hero-actions .hero-launch-button.button-primary:hover {
-    background-color: inherit;
+    background-color: var(--red);
   }
   .hero-showcase .hero-actions .hero-launch-button.button-ghost:hover {
-    border-color: inherit;
-    background-color: inherit;
+    border-color: #aaa;
+    background-color: rgba(0,0,0,.25);
   }
 }
