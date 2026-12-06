@@ -303,3 +303,12 @@
  .hero-showcase-copy>p{font-size:11px}
 }
 @media(max-width:390px){.hero-showcase{height:400px;min-height:400px;max-height:400px}}
+
+
+/* Shift the homepage showcase footage right to give the car more room beside the copy. */
+@media (min-width: 761px) {
+  .hero-video { object-position: 64% 52%; }
+}
+@media (max-width: 760px) {
+  .hero-video { object-position: 68% center; }
+}
