@@ -25,6 +25,7 @@ export interface Product {
   is_limited: boolean
   is_featured: boolean
   is_new_arrival: boolean
+  created_at?: string
   stock_quantity: number
   brand: Pick<Brand, 'name'> | null
   category: Pick<Category, 'name' | 'slug'> | null
