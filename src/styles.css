@@ -307,7 +307,7 @@
 
 /* Shift the homepage showcase footage right to give the car more room beside the copy. */
 @media (min-width: 761px) {
-  .hero-video { object-position: 64% 52%; }
+  .hero-video { object-position: 42% 52%; }
 }
 @media (max-width: 760px) {
   .hero-video { object-position: 68% center; }
