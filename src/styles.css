@@ -1014,11 +1014,11 @@
   .site-header { height:66px; min-height:66px; gap:8px; padding-inline:4%; }
   .brand-lockup { order:1; width:auto; min-width:0; flex:1 1 auto; }
   .brand-lockup .brand-logo-image { width:100%; max-width:178px; max-height:42px; }
-  .mobile-search-toggle { order:2; display:grid; place-items:center; flex:0 0 40px; width:40px; height:44px; border:0; background:transparent; color:#f3f1ee; }
+  .mobile-search-toggle { order:2; display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; border:0; background:transparent; color:#f3f1ee; }
   .header-actions { order:3; display:flex; gap:12px; flex:0 0 auto; }
-  .header-actions a { display:grid; place-items:center; width:40px; min-width:40px; height:44px; }
+  .header-actions a { display:grid; place-items:center; width:44px; min-width:44px; height:44px; }
   .header-actions .login-link { display:none; }
-  .mobile-menu { order:4; display:grid; place-items:center; flex:0 0 40px; width:40px; height:44px; margin:0; padding:0; border:0; background:transparent; color:#f3f1ee; }
+  .mobile-menu { order:4; display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; margin:0; padding:0; border:0; background:transparent; color:#f3f1ee; }
   .mobile-menu svg { width:23px; height:23px; transition:transform .22s ease,opacity .22s ease; }
   .mobile-menu[aria-expanded="true"] svg { transform:rotate(90deg); }
   .header-search { display:none; }
@@ -1038,6 +1038,7 @@
   .mobile-drawer__links a[aria-current="page"]::before { content:""; width:6px; height:6px; margin-right:11px; border-radius:50%; background:var(--red); }
   .home-section,.new-arrivals,.site-footer { scroll-margin-top:82px; }
   .home-section,.new-arrivals { padding-top:36px; padding-bottom:36px; }
+  .new-arrivals__arrows button { min-width:44px; min-height:44px; }
   .featured-products__filters button { min-height:44px; padding-inline:14px; }
   .featured-card__wishlist { min-width:44px; min-height:44px; }
   .featured-card__image-cta button,.featured-card__mobile-add { min-height:44px; }
