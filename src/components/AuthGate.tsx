@@ -6,6 +6,11 @@ import { supabase } from '../lib/supabase'
 type AuthGateProps = { children: ReactNode }
 type GateState = 'checking' | 'ready' | 'phone-required' | 'profile-error'
 
+function getLoginUrl() {
+  const returnTo = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  return `/login?next=${encodeURIComponent(returnTo)}`
+}
+
 export function AuthGate({ children }: AuthGateProps) {
   const [gateState, setGateState] = useState<GateState>('checking')
   const [userId, setUserId] = useState<string | null>(null)
@@ -15,7 +20,7 @@ export function AuthGate({ children }: AuthGateProps) {
 
   async function checkProfile() {
     if (!supabase) {
-      window.location.replace('/login')
+      window.location.replace(getLoginUrl())
       return
     }
     setGateState('checking')
@@ -24,7 +29,7 @@ export function AuthGate({ children }: AuthGateProps) {
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
     const session = sessionData.session
     if (sessionError || !session) {
-      window.location.replace('/login')
+      window.location.replace(getLoginUrl())
       return
     }
 
@@ -54,14 +59,14 @@ export function AuthGate({ children }: AuthGateProps) {
 
   useEffect(() => {
     if (!supabase) {
-      window.location.replace('/login')
+      window.location.replace(getLoginUrl())
       return
     }
     let active = true
     void checkProfile()
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return
-      if (event === 'SIGNED_OUT' || !session) window.location.replace('/login')
+      if (event === 'SIGNED_OUT' || !session) window.location.replace(getLoginUrl())
     })
     return () => {
       active = false
@@ -123,7 +128,7 @@ export function AuthGate({ children }: AuthGateProps) {
         <p className="phone-gate-description">
           {gateState === 'phone-required'
             ? 'Add your mobile number to complete your customer profile. This helps us contact you about orders and delivery.'
-            : 'Your customer profile could not be loaded, so we have not let you into the store yet.'}
+            : 'Your customer profile could not be loaded, so we have not let you continue to checkout.'}
         </p>
 
         {gateState === 'phone-required' ? (
