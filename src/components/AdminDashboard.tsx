@@ -132,7 +132,8 @@ export function AdminDashboard() {
   }, [authorized, loadDashboard])
 
   async function signOut() {
-    if (!supabase) return
+    const client = supabase
+    if (!client) return
     await client.auth.signOut()
     window.location.replace('/')
   }
