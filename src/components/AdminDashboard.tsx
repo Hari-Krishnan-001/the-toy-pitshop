@@ -49,18 +49,19 @@ export function AdminDashboard() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
 
   const loadDashboard = useCallback(async () => {
-    if (!supabase) return
+    const client = supabase
+    if (!client) return
     setLoading(true)
     setError('')
     const [products, categories, brands, subscribers, lowStock, recentProducts] = await Promise.all([
-      supabase.from('products').select('id', { count: 'exact', head: true }),
-      supabase.from('categories').select('id', { count: 'exact', head: true }),
-      supabase.from('brands').select('id', { count: 'exact', head: true }),
-      supabase.from('newsletter_subscribers').select('id', { count: 'exact', head: true }),
-      supabase.from('products')
+      client.from('products').select('id', { count: 'exact', head: true }),
+      client.from('categories').select('id', { count: 'exact', head: true }),
+      client.from('brands').select('id', { count: 'exact', head: true }),
+      client.from('newsletter_subscribers').select('id', { count: 'exact', head: true }),
+      client.from('products')
         .select('id,name,sku,price,stock_quantity,image_url,created_at')
         .lte('stock_quantity', 5).order('stock_quantity', { ascending: true }).limit(6),
-      supabase.from('products')
+      client.from('products')
         .select('id,name,sku,price,stock_quantity,image_url,created_at')
         .order('created_at', { ascending: false }).limit(6),
     ])
@@ -86,21 +87,22 @@ export function AdminDashboard() {
   }, [])
 
   useEffect(() => {
-    if (!supabase) {
+    const client = supabase
+    if (!client) {
       setChecking(false)
       setError('Supabase is not configured. Add the project URL and publishable key to the environment.')
       return
     }
     let active = true
     const verify = async () => {
-      const { data: sessionData, error: sessionError } = await supabase.auth.getSession()
+      const { data: sessionData, error: sessionError } = await client.auth.getSession()
       if (!active) return
       if (sessionError || !sessionData.session) {
         window.location.replace('/login?next=%2Fadmin')
         return
       }
       setEmail(sessionData.session.user.email ?? '')
-      const { data: isAdmin, error: roleError } = await supabase.rpc('is_admin')
+      const { data: isAdmin, error: roleError } = await client.rpc('is_admin')
       if (!active) return
       if (roleError) {
         setError('Admin authorization is not configured yet. Apply the secure admin access migration, then try again.')
@@ -116,7 +118,7 @@ export function AdminDashboard() {
       setChecking(false)
     }
     void verify()
-    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+    const { data: listener } = client.auth.onAuthStateChange((event) => {
       if (event === 'SIGNED_OUT') window.location.replace('/login?next=%2Fadmin')
     })
     return () => {
@@ -131,7 +133,7 @@ export function AdminDashboard() {
 
   async function signOut() {
     if (!supabase) return
-    await supabase.auth.signOut()
+    await client.auth.signOut()
     window.location.replace('/')
   }
 
