@@ -41,12 +41,13 @@ function useSectionReveal() {
   return { sectionRef, visible }
 }
 
-export function FeaturedProductCard({ product, index, revealed, onAdded, arrivalMeta }: {
+export function FeaturedProductCard({ product, index, revealed, onAdded, arrivalMeta, tiltMaxDegrees = MAX_TILT_DEGREES }: {
   product: FeaturedProduct
   index: number
   revealed: boolean
   onAdded: () => void
   arrivalMeta?: { index: number; label: string }
+  tiltMaxDegrees?: number
 }) {
   const cardRef = useRef<HTMLElement>(null)
   const [wishlisted, setWishlisted] = useState(() => readWishlist().includes(product.id))
@@ -57,8 +58,8 @@ export function FeaturedProductCard({ product, index, revealed, onAdded, arrival
     const rect = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width
     const y = (event.clientY - rect.top) / rect.height
-    const tiltX = (0.5 - y) * MAX_TILT_DEGREES * 2
-    const tiltY = (x - 0.5) * MAX_TILT_DEGREES * 2
+    const tiltX = (0.5 - y) * tiltMaxDegrees * 2
+    const tiltY = (x - 0.5) * tiltMaxDegrees * 2
     event.currentTarget.style.setProperty('--tilt-x', `${tiltX}deg`)
     event.currentTarget.style.setProperty('--tilt-y', `${tiltY}deg`)
     event.currentTarget.style.setProperty('--spot-x', `${x * 100}%`)
