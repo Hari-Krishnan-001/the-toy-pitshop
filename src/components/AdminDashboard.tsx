@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
   Activity, ArrowRight, Boxes, CarFront, CheckCircle2, CircleAlert,
-  Clock3, Layers3, LogOut, Mail, Package, RefreshCw, ShieldAlert,
-  ShieldCheck, Tag,
+  Clock3, LogOut, Mail, Package, RefreshCw, ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './admin-dashboard.css'
@@ -222,7 +222,7 @@ export function AdminDashboard() {
             {loading ? <div className="admin-table-state">Loading inventory…</div> : data.lowStock.length === 0 ? (
               <div className="admin-empty"><CheckCircle2 size={21} /><div><b>Inventory looks healthy</b><p>No products are currently at or below their low-stock limit.</p></div></div>
             ) : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>PRICE</th><th>AVAILABLE</th><th>STATUS</th></tr></thead><tbody>
-              {data.lowStock.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.images?.[0] ? <img src={product.images[0]} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td><b>{product.stock}</b></td><td><span className={product.stock === 0 ? 'admin-stock-badge out' : 'admin-stock-badge low'}>{product.stock_quantity === 0 ? 'OUT OF STOCK' : 'LOW STOCK'}</span></td></tr>)}
+              {data.lowStock.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.images?.[0] ? <img src={product.images[0]} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td><b>{product.stock}</b></td><td><span className={product.stock === 0 ? 'admin-stock-badge out' : 'admin-stock-badge low'}>{product.stock === 0 ? 'OUT OF STOCK' : 'LOW STOCK'}</span></td></tr>)}
             </tbody></table></div>}
           </section>
 
