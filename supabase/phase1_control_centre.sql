@@ -33,6 +33,10 @@ update public.profiles
 set role = 'user'
 where role <> 'admin';
 
+-- The legacy allowlist has been copied and verified in profiles.role.
+-- Retire it so profiles is the single source of truth for account roles.
+drop table if exists public.admin_users;
+
 create or replace function private.current_user_role()
 returns text
 language sql
