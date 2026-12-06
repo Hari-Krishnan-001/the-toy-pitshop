@@ -835,6 +835,7 @@
   animation: launch-letter-rise .66s var(--launch-ease) calc(var(--launch-fuel-delay) + var(--letter-index) * var(--launch-fuel-stagger)) backwards;
 }
 @keyframes launch-letter-rise {
+  from { transform: translateY(115%); }
   to { transform: translateY(0); }
 }
 .hero-launch-collection {
