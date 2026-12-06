@@ -97,7 +97,7 @@ export function SiteHeader() {
       </nav>
       <form className="header-search" action="/search"><Search/><input name="q" type="search" placeholder="Search for cars, brands, models..."/></form>
       <div className="header-actions"><a href="/wishlist" aria-label="Wishlist"><Heart/></a><a href="/cart" aria-label="Shopping cart"><ShoppingCart/><span className={`cart-count ${cartBump ? 'is-bumping' : ''}`}>{cartCount}</span></a><a className="login-link" href="/login"><UserRound/><span>Login</span></a></div>
-      <button ref={menuTriggerRef} className="mobile-menu" type="button" onClick={menuOpen ? closeOverlays : openMenu} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-navigation-drawer"><Menu size={23}/></button>
+      <button ref={menuTriggerRef} className="mobile-menu" type="button" onClick={menuOpen ? closeOverlays : openMenu} aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="mobile-navigation-drawer">{menuOpen ? <X size={23}/> : <Menu size={23}/>}</button>
     </header>
     {overlayOpen && createPortal(
       <div className="mobile-overlay-root">
