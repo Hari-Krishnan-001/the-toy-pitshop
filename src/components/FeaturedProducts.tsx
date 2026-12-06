@@ -6,6 +6,7 @@ import type { Product } from '../types/store'
 import './featured-products.css'
 
 type Filter = 'ALL' | 'DIE-CAST' | 'RC' | 'NEW'
+const MAX_TILT_DEGREES = 6
 const filters: Filter[] = ['ALL', 'DIE-CAST', 'RC', 'NEW']
 
 function formatPrice(amount: number, currency: string) {
@@ -55,8 +56,8 @@ export function FeaturedProductCard({ product, index, revealed, onAdded }: {
     const rect = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - rect.left) / rect.width
     const y = (event.clientY - rect.top) / rect.height
-    const tiltX = (0.5 - y) * 12
-    const tiltY = (x - 0.5) * 12
+    const tiltX = (0.5 - y) * MAX_TILT_DEGREES * 2
+    const tiltY = (x - 0.5) * MAX_TILT_DEGREES * 2
     event.currentTarget.style.setProperty('--tilt-x', `${tiltX}deg`)
     event.currentTarget.style.setProperty('--tilt-y', `${tiltY}deg`)
     event.currentTarget.style.setProperty('--spot-x', `${x * 100}%`)
@@ -244,15 +245,15 @@ export function FeaturedProducts({ products, loading, error, demoMode }: {
       {error ? (
         <div className="featured-products__error-state" role="status">Some catalogue details are temporarily unavailable.</div>
       ) : loading ? (
-        <div className="featured-products__grid" aria-label="Loading featured products">
-          {Array.from({ length: 8 }).map((_, index) => <SkeletonCard key={index} />)}
-        </div>
+        <ul className="featured-products__grid" aria-label="Loading featured products">
+          {Array.from({ length: 8 }).map((_, index) => <li key={index}><SkeletonCard /></li>)}
+        </ul>
       ) : displayed.length ? (
-        <div className={`featured-products__grid ${filtering ? 'is-filtering' : ''}`} aria-live="polite">
+        <ul className={`featured-products__grid ${filtering ? 'is-filtering' : ''}`} aria-live="polite">
           {displayed.map((product, index) => (
-            <FeaturedProductCard key={product.id} product={product} index={index} revealed={visible} onAdded={showToast} />
+            <li key={product.id}><FeaturedProductCard product={product} index={index} revealed={visible} onAdded={showToast} /></li>
           ))}
-        </div>
+        </ul>
       ) : (
         <div className="empty-state featured-products__empty">
           <span className="empty-icon" aria-hidden="true">✳</span>
