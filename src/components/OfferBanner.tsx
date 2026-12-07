@@ -53,6 +53,19 @@ export function OfferBanner() {
   }, [entered, reduced])
 
   useEffect(() => {
+    if (!entered) return
+    if (reduced) { setDiscountValue(targetDiscount); return }
+    setDiscountValue(0)
+    const started = Date.now()
+    const id = window.setInterval(() => {
+      const progress = Math.min(1, (Date.now() - started) / 620)
+      setDiscountValue(Math.round(targetDiscount * progress))
+      if (progress >= 1) window.clearInterval(id)
+    }, 24)
+    return () => window.clearInterval(id)
+  }, [entered, reduced, targetDiscount])
+
+  useEffect(() => {
     if (!toast) return
     const id = window.setTimeout(() => setToast(false), 2600)
     return () => window.clearTimeout(id)
