@@ -105,7 +105,7 @@
 .featured-page-card .featured-card__image-cta { opacity: 0; transform: translateY(12px); }
 .featured-page-card .featured-page-quick-view { position: absolute; z-index: 5; top: 50px; right: 10px; min-height: 36px; padding: 0 10px; border: 1px solid rgba(255,255,255,.2); border-radius: 4px; background: rgba(5,5,5,.82); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .8px; opacity: 0; transform: translateY(5px); transition: opacity .25s var(--featured-page-ease),transform .25s var(--featured-page-ease); }
 .featured-page-card .featured-card__image-cta button { min-height: 44px; }
-.featured-page-card .featured-card__mobile-add { min-height: 44px; font-size: 10px; }
+.featured-page-card .featured-card__mobile-add { display: flex; min-height: 44px; margin-top: 12px; font-size: 10px; }
 .featured-page-card:focus-within .featured-card__image-cta,.featured-page-card:focus-within .featured-page-quick-view { opacity: 1; transform: translateY(0); }
 @media (hover:hover) and (pointer:fine) { .featured-page-card:hover .featured-card__image-cta,.featured-page-card:hover .featured-page-quick-view { opacity: 1; transform: translateY(0); } }
 .featured-page-grid--list .featured-page-card { display: grid; grid-template-columns: minmax(180px,280px) minmax(0,1fr); }
@@ -168,7 +168,8 @@
 .featured-page-shell button:disabled { cursor: not-allowed; opacity: .55; }
 
 /* The three featured leaders get a slow, restrained showroom reflection. */
-.featured-page-spotlight-item .featured-card__media::after {
+.featured-page-spotlight-item .featured-card__media::after { opacity: 0; animation: none; }
+.featured-page-hero--active ~ .featured-page-catalogue .featured-page-spotlight-item .featured-card__media::after {
   opacity: .12;
   animation: featured-page-spotlight-shine 7.5s var(--featured-page-ease) infinite;
 }
@@ -279,4 +280,9 @@
   .featured-page-shell .featured-page-grid-wrap::before,.featured-page-shell .featured-page-flight { display: none; }
   .featured-page-shell .featured-page-card,
   .featured-page-shell .featured-page-card:hover { animation: none; transform: none; filter: none; opacity: 1; }
+  .featured-page-shell .featured-page-card *,
+  .featured-page-shell .featured-page-card *::before,
+  .featured-page-shell .featured-page-card *::after { animation: none; transition: none; }
+  .featured-page-shell .featured-page-card:hover .featured-card__image { transform: none; }
+  .featured-page-shell .featured-page-card .featured-card__wishlist.is-active svg { animation: none; }
 }
