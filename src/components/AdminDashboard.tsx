@@ -9,7 +9,6 @@ type Status = { id:string; status_code:string; status_name:string; is_active:boo
 type Order = { id:string; order_number:string; total_amount:number; payment_status:string; payment_method:string|null; created_at:string; shipping_address:Record<string,unknown>; customer_note:string|null; profiles:{full_name:string|null;phone:string|null}|null; order_statuses:{id:string;status_code:string;status_name:string}|null }
 const fields='id,product_code,name,type,price,sale_price,stock_count,low_stock_threshold,images,brand,category,offer_type,offer_value,offer_label,offer_start_at,offer_end_at,is_active,created_at,scale,description'
 const money=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n)
-const date=(s:string)=>new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(s))
 const nav:{page:Page;label:string;icon:typeof Activity}[]=[
  {page:'overview',label:'Overview',icon:LayoutDashboard},{page:'add-product',label:'Add Product',icon:Plus},{page:'edit-product',label:'Edit Product',icon:Edit3},{page:'offers',label:'Add Offers',icon:Tag},{page:'new-orders',label:'New Orders',icon:Package},{page:'pending-orders',label:'Pending Orders',icon:Clock3},{page:'shipped-orders',label:'Shipped Orders',icon:Truck},{page:'completed-orders',label:'Completed Orders',icon:CheckCircle2},{page:'order-status',label:'Order Status',icon:Activity}
 ]
@@ -81,6 +80,38 @@ export function AdminDashboard(){
  {['new-orders','pending-orders','shipped-orders','completed-orders','order-status'].includes(page)&&<OrdersView page={page} orders={page==='order-status'?orders:foundOrders} statuses={statuses} search={search} setSearch={setSearch} updateStatus={updateStatus} saving={saving}/>}
  <footer className="admin-footer"><span>THE TOY PITSHOP <i>·</i> ADMIN CONSOLE</span><span>LIVE DATA <CheckCircle2 size={13}/></span></footer></section></main></div>
 }
+
+function OrdersView({page,orders,statuses,search,setSearch,updateStatus,saving}:{page:Page;orders:Order[];statuses:Status[];search:string;setSearch:(s:string)=>void;updateStatus:(orderId:string,statusId:string)=>void;saving:boolean}){
+ const heading=page==='new-orders'?'New orders':page==='pending-orders'?'Pending orders':page==='shipped-orders'?'Shipped orders':page==='completed-orders'?'Completed orders':'Order status management';
+ return <section className="admin-panel admin-management-panel">
+  <div className="admin-management-toolbar">
+   <div className="admin-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search order ID, customer or phone"/></div>
+   <span className="admin-count-pill">{orders.length} ORDERS</span>
+  </div>
+  <div className="admin-panel-heading"><div><Package size={18}/><b>{heading}</b></div><span className="admin-count-pill">LIVE ORDER DATA</span></div>
+  {orders.length===0?<div className="admin-empty admin-orders-empty"><Package size={21}/><div><b>No orders found</b><p>Orders matching this view will appear here.</p></div></div>:
+   <div className="admin-table-wrap"><table className="admin-table admin-orders-table"><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th>TOTAL</th><th>PAYMENT</th><th>CURRENT STATUS</th><th>UPDATE STATUS</th></tr></thead>
+    <tbody>{orders.map(order=>{
+     const address=order.shipping_address||{};
+     const customer=order.profiles?.full_name||String(address.full_name||address.name||'Customer');
+     const phone=order.profiles?.phone||String(address.phone||'');
+     const currentStatus=order.order_statuses?.id||'';
+     return <tr key={order.id}>
+      <td><b className="admin-order-number">{order.order_number}</b></td>
+      <td><div className="admin-customer-cell"><b>{customer}</b>{phone&&<small>{phone}</small>}</div></td>
+      <td>{new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(order.created_at))}</td>
+      <td>{money(Number(order.total_amount||0))}</td>
+      <td><span className={'admin-payment-badge '+(order.payment_status==='paid'?'paid':'')}>{order.payment_status||'Unknown'}</span></td>
+      <td><span className="admin-order-status">{order.order_statuses?.status_name||'Unassigned'}</span></td>
+      <td><select className="admin-status-select" value={currentStatus} disabled={saving||statuses.length===0} onChange={e=>{if(e.target.value&&e.target.value!==currentStatus)updateStatus(order.id,e.target.value)}}>
+       <option value="" disabled>Select status</option>{statuses.filter(s=>s.is_active).map(status=><option key={status.id} value={status.id}>{status.status_name}</option>)}
+      </select></td>
+     </tr>
+    })}</tbody></table></div>
+  }
+ </section>
+}
+
 function Thumb({p}:{p:Product}){const src=Array.isArray(p.images)?p.images[0]:'';return src?<img className="admin-product-thumb" src={src} alt=""/>:<span className="admin-product-thumb admin-product-thumb-empty"><Package size={17}/></span>}
 function ProductTable({rows}:{rows:Product[]}){return <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>CODE</th><th>PRICE</th><th>AVAILABLE</th><th>STATUS</th></tr></thead><tbody>{rows.map(p=><tr key={p.id}><td><div className="admin-product-cell"><Thumb p={p}/><b>{p.name}</b></div></td><td>{p.product_code}</td><td>{money(Number(p.price))}</td><td>{p.stock_count}</td><td><span className={'admin-stock-badge '+(p.stock_count===0?'out':'low')}>{p.stock_count===0?'OUT OF STOCK':'LOW STOCK'}</span></td></tr>)}</tbody></table></div>}
 function Toolbar({search,setSearch,count,label}:{search:string;setSearch:(s:string)=>void;count:number;label:string}){return <div className="admin-management-toolbar"><div className="admin-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by name or code"/></div><span className="admin-count-pill">{count} {label}</span></div>}
