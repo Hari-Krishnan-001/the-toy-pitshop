@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDownUp, ArrowRight, Check, ChevronDown, Filter, Heart, List, Search, ShoppingBag, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowDownUp, ArrowRight, Check, ChevronDown, Heart, List, Search, ShoppingBag, SlidersHorizontal, X } from 'lucide-react'
 import { SiteHeader } from '../components/SiteHeader'
 import { SiteFooter } from '../components/SiteFooter'
 import { addToCart, readWishlist, toggleWishlist } from '../lib/storefront'
