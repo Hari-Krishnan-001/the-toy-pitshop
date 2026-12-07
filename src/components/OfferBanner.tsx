@@ -25,6 +25,8 @@ export function OfferBanner() {
   const timer = useCountdown(offer.endsAt)
   const bannerRef = useRef<HTMLElement>(null)
   const [entered, setEntered] = useState(false)
+  const targetDiscount = Number.parseInt(offer.discountText, 10) || 0
+  const [discountValue, setDiscountValue] = useState(0)
   const [copied, setCopied] = useState(false)
   const [toast, setToast] = useState(false)
   const [reduced, setReduced] = useState(false)
@@ -76,7 +78,7 @@ export function OfferBanner() {
     <div className="pitlane-lights" aria-hidden="true">{Array.from({ length: 5 }, (_, index) => <span key={index} />)}</div>
     <div className="pitlane-copy">
       <span className="pitlane-eyebrow">LIMITED TIME OFFER</span>
-      <h2 id="pitlane-offer-title"><span className="pitlane-up-to">{offer.title}</span> <strong><span className="pitlane-discount">{offer.discountText}</span> OFF</strong></h2>
+      <h2 id="pitlane-offer-title"><span className="pitlane-up-to">{offer.title}</span> <strong><span className="pitlane-discount">{discountValue}%</span> OFF</strong></h2>
       <p>{offer.subtitle}</p>
       {timer && <div className="pitlane-countdown" role="timer" aria-label={timer.text}>
         <span className="pitlane-countdown-label">OFFER ENDS IN</span>
