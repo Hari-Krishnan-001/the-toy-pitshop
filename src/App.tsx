@@ -1,53 +1,46 @@
-import { useState } from 'react'
-import { ArrowRight, Mail } from 'lucide-react'
-import { supabase } from './lib/supabase'
+import { ArrowRight } from 'lucide-react'
 import { SiteHeader } from './components/SiteHeader'
 import { HeroShowcase } from './components/HeroShowcase'
 import { SiteFooter } from './components/SiteFooter'
 import { FeaturedProducts } from './components/FeaturedProducts'
 import { NewArrivals } from './components/NewArrivals'
 import { OfferBanner } from './components/OfferBanner'
-import { CustomerReviews } from './components/CustomerReviews'
+import { NewsletterSignup } from './components/NewsletterSignup'
 import { useHomeData } from './hooks/useHomeData'
 
 export default function App() {
   const { categories, featured, newArrivals, loading, error, demoMode } = useHomeData()
-  const [newsletterStatus, setNewsletterStatus] = useState('')
-  async function subscribe(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = event.currentTarget
-    const email = String(new FormData(form).get('email') ?? '').trim().toLowerCase()
-    if (!email || !supabase) { setNewsletterStatus('Newsletter sign-up is not available yet. Please try again later.'); return }
-    const { error: subscribeError } = await supabase.from('newsletter_subscribers').insert({ email })
-    if (subscribeError?.code === '23505') setNewsletterStatus('You are already on the list. Thanks!')
-    else if (subscribeError) { console.error('[Toy Pitshop] Newsletter subscription failed:', subscribeError); setNewsletterStatus('We could not save your email right now. Please try again later.') }
-    else { setNewsletterStatus('You are on the list. Watch this space!'); form.reset() }
-  }
+  const orderedCategories = ['die-cast', 'rc-cars']
+    .map(slug => categories.find(category => category.slug === slug))
+    .filter((category): category is (typeof categories)[number] => Boolean(category))
+
   return <div className="app-shell">
     <SiteHeader />
     <main>
       <HeroShowcase />
 
+      <NewArrivals products={newArrivals} loading={loading} error={error} demoMode={demoMode} />
+
       <FeaturedProducts products={featured} loading={loading} error={error} demoMode={demoMode} />
 
       <section className="home-category-grid" aria-label="Shop categories">
-        {loading ? <><div className="category-skeleton" /><div className="category-skeleton" /></> : categories.slice(0,2).map((category,index)=><a className="home-category-card" href={`/category/${category.slug}`} key={category.id}>
-          {category.image_url && <img src={category.image_url} alt="" loading="lazy" />}
-          <div className="home-category-shade" /><div className="home-category-copy"><h2>{index===0?'DIE-CAST':'RC CARS'}<em>{index===0?'MODEL CARS':'REMOTE CONTROL'}</em></h2><p>{category.description || (index===0?'Collector-grade scale models from top global brands.':'High-performance RC cars built for speed and control.')}</p><span className="button button-primary">EXPLORE {index===0?'DIE-CAST':'RC CARS'} <ArrowRight size={14}/></span></div>
-        </a>)}
+        {loading ? <><div className="category-skeleton" /><div className="category-skeleton" /></> : orderedCategories.map(category => {
+          const isDieCast = category.slug === 'die-cast'
+          return <a className="home-category-card" href={`/category/${category.slug}`} key={category.id}>
+            {category.image_url && <img src={category.image_url} alt="" loading="lazy" />}
+            <div className="home-category-shade" />
+            <div className="home-category-copy">
+              <h2>{isDieCast ? 'DIE-CAST' : 'RC CARS'}<em>{isDieCast ? 'MODEL CARS' : 'REMOTE CONTROL'}</em></h2>
+              <p>{category.description || (isDieCast ? 'Collector-grade scale models from top global brands.' : 'High-performance RC cars built for speed and control.')}</p>
+              <span className="button button-primary">EXPLORE {isDieCast ? 'DIE-CAST' : 'RC CARS'} <ArrowRight size={14}/></span>
+            </div>
+          </a>
+        })}
       </section>
-
-
-      <NewArrivals products={newArrivals} loading={loading} error={error} demoMode={demoMode} />
 
       <OfferBanner />
 
-      <CustomerReviews />
-
-      <section className="newsletter-section">
-        <div className="newsletter-title"><Mail/><div><h2>STAY IN THE <em>PIT LANE</em></h2><p>Get updates on new arrivals, exclusive deals and special offers.</p></div></div>
-        <form className="newsletter-form" onSubmit={subscribe}><div><input name="email" type="email" placeholder="Enter your email address" required/><button type="submit" aria-label="Subscribe"><ArrowRight/></button></div><small aria-live="polite">{newsletterStatus}</small></form>
-      </section>
+      <NewsletterSignup />
     </main>
     <SiteFooter />
   </div>
