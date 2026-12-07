@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import { useReviews } from '../hooks/useReviews'
 
@@ -65,7 +66,7 @@ export function CustomerReviews() {
           <span className="pitlane-review-count">Based on {data.count} {data.count === 1 ? 'review' : 'reviews'}</span>
           <div className="pitlane-distribution">{ROWS.map(star => {
             const percent = data.count ? data.distribution[star] / data.count : 0
-            return <div className="pitlane-distribution-row" key={star}><span>{star} <Star size={10} fill="currentColor" /></span><i><b className={entered ? 'is-filled' : ''} style={{ transform: 'scaleX(' + percent + ')' }} /></i><small>{Math.round(percent * 100)}%</small></div>
+            return <div className="pitlane-distribution-row" key={star}><span>{star} <Star size={10} fill="currentColor" /></span><i><b className={entered ? 'is-filled' : ''} style={{ '--rating-fill': percent } as CSSProperties} /></i><small>{Math.round(percent * 100)}%</small></div>
           })}</div>
         </aside>
         <div className="pitlane-review-main">
