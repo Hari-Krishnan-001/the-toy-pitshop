@@ -41,7 +41,7 @@ export function useReviews() {
         // The existing live schema is product_reviews, not reviews. Only approved records are public.
         const { data: rows, error } = await supabase.from('product_reviews')
           .select('id,user_id,product_id,rating,review,created_at')
-          .eq('is_approved', true).order('created_at', { ascending: false }).limit(60)
+          .eq('is_approved', true).order('created_at', { ascending: false })
         if (error) throw error
         const items = rows ?? []
         if (!items.length) {
