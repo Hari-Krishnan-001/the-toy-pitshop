@@ -124,11 +124,11 @@
  .site-footer__manifesto h2:hover:after{transform:scaleX(0)}
 }
 @media(prefers-reduced-motion:reduce){
- .site-footer.is-revealed .site-footer__race-car{transform:translateX(calc(89.6vw - 52px));animation:none}
+ .site-footer.is-revealed .site-footer__race-car{transform:translateX(calc(89.6vw - 140px)) scaleX(-1);animation:none}
  .site-footer__column{opacity:1;transform:none;transition:none}
  .site-footer__manifesto h2:after{transform:scaleX(1);transition:none}
  .site-footer__back-top,.site-footer__link-list a,.site-footer__socials a,.site-footer__talk svg,.site-footer-newsletter__input-row button svg{transition:none}
  .site-footer-newsletter__checkered,.site-footer-newsletter__spinner{animation:none}
 }
 
-@media(max-width:760px) and (prefers-reduced-motion:reduce){.site-footer.is-revealed .site-footer__race-car{transform:translateX(calc(88vw - 52px))}}
+@media(max-width:760px) and (prefers-reduced-motion:reduce){.site-footer.is-revealed .site-footer__race-car{transform:translateX(calc(88vw - 140px)) scaleX(-1)}}
