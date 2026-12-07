@@ -34,8 +34,15 @@ export function SiteHeader() {
   }, [])
 
   async function handleSignOut() {
-    if (supabase) await supabase.auth.signOut()
+    if (supabase) {
+      const { error } = await supabase.auth.signOut()
+      if (error) {
+        console.error('[Toy Pitshop] Sign out failed:', error)
+        return
+      }
+    }
     setAccountOpen(false)
+    window.location.assign('/login')
   }
 
   return <header className="site-header">
