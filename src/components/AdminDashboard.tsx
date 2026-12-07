@@ -1,244 +1,77 @@
-import { useCallback, useEffect, useState } from 'react'
-import {
-  Activity, ArrowRight, Boxes, CarFront, CheckCircle2, CircleAlert,
-  Clock3, LogOut, Mail, Package, RefreshCw, ShieldAlert,
-  ShieldCheck,
-} from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Activity, Boxes, CarFront, CheckCircle2, Clock3, Edit3, LayoutDashboard, LogOut, Package, Plus, RefreshCw, Search, ShieldAlert, ShieldCheck, Tag, Truck, Users, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import './admin-dashboard.css'
 
-type ProductRow = {
-  id: string
-  name: string
-  sku: string | null
-  price: number
-  stock: number
-  images: string[]
-  created_at: string
+type Page = 'overview'|'add-product'|'edit-product'|'offers'|'new-orders'|'pending-orders'|'shipped-orders'|'completed-orders'|'order-status'
+type Product = { id:string; product_code:string; name:string; type:string; price:number; sale_price:number|null; stock_count:number; low_stock_threshold:number; images:string[]; brand:string|null; category:string|null; offer_type:string|null; offer_value:number|null; offer_label:string|null; offer_start_at:string|null; offer_end_at:string|null; is_active:boolean; created_at:string; scale:string|null; description:string|null }
+type Status = { id:string; status_code:string; status_name:string; is_active:boolean; sort_order:number }
+type Order = { id:string; order_number:string; total_amount:number; payment_status:string; payment_method:string|null; created_at:string; shipping_address:Record<string,unknown>; customer_note:string|null; profiles:{full_name:string|null;phone:string|null}|null; order_statuses:{id:string;status_code:string;status_name:string}|null }
+const fields='id,product_code,name,type,price,sale_price,stock_count,low_stock_threshold,images,brand,category,offer_type,offer_value,offer_label,offer_start_at,offer_end_at,is_active,created_at,scale,description'
+const money=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n)
+const date=(s:string)=>new Intl.DateTimeFormat('en-IN',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(s))
+const nav:{page:Page;label:string;icon:typeof Activity}[]=[
+ {page:'overview',label:'Overview',icon:LayoutDashboard},{page:'add-product',label:'Add Product',icon:Plus},{page:'edit-product',label:'Edit Product',icon:Edit3},{page:'offers',label:'Add Offers',icon:Tag},{page:'new-orders',label:'New Orders',icon:Package},{page:'pending-orders',label:'Pending Orders',icon:Clock3},{page:'shipped-orders',label:'Shipped Orders',icon:Truck},{page:'completed-orders',label:'Completed Orders',icon:CheckCircle2},{page:'order-status',label:'Order Status',icon:Activity}
+]
+export function AdminDashboard(){
+ const [checking,setChecking]=useState(true),[authorized,setAuthorized]=useState(false),[email,setEmail]=useState('')
+ const [page,setPage]=useState<Page>('overview'),[products,setProducts]=useState<Product[]>([]),[orders,setOrders]=useState<Order[]>([]),[statuses,setStatuses]=useState<Status[]>([])
+ const [data,setData]=useState({revenue:0,customers:0,newOrders:0,pending:0,shipped:0,completed:0,products:0,lowStock:[] as Product[]})
+ const [loading,setLoading]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[search,setSearch]=useState(''),[selected,setSelected]=useState('')
+ const loadDashboard=useCallback(async()=>{
+  if(!supabase)return
+  setLoading(true);setError('')
+  const today=new Date();today.setHours(0,0,0,0);const since=new Date(Date.now()-30*86400000).toISOString()
+  const [rev,cus,newO,pend,ship,done,prod,low]=await Promise.all([
+   supabase.from('orders').select('total_amount').eq('payment_status','paid').gte('created_at',since),
+   supabase.from('profiles').select('id',{count:'exact',head:true}).eq('role','user'),
+   supabase.from('orders').select('id',{count:'exact',head:true}).gte('created_at',today.toISOString()),
+   supabase.from('orders').select('id,order_statuses!inner(status_code)',{count:'exact',head:true}).eq('order_statuses.status_code','pending_confirmation'),
+   supabase.from('orders').select('id,order_statuses!inner(status_code)',{count:'exact',head:true}).eq('order_statuses.status_code','shipped'),
+   supabase.from('orders').select('id,order_statuses!inner(status_code)',{count:'exact',head:true}).eq('order_statuses.status_code','delivered'),
+   supabase.from('products').select('id',{count:'exact',head:true}).eq('is_active',true),
+   supabase.from('products').select(fields+',track_inventory').eq('is_active',true).eq('track_inventory',true).order('stock_count').limit(1000)
+  ])
+  const e=rev.error||cus.error||newO.error||pend.error||ship.error||done.error||prod.error||low.error
+  if(e)setError(e.message)
+  setData({revenue:(rev.data||[]).reduce((s,r)=>s+Number(r.total_amount||0),0),customers:cus.count||0,newOrders:newO.count||0,pending:pend.count||0,shipped:ship.count||0,completed:done.count||0,products:prod.count||0,lowStock:((low.data||[]) as unknown as (Product & {track_inventory:boolean})[]).filter(p=>p.stock_count<=p.low_stock_threshold).slice(0,8)})
+  setLoading(false)
+ },[])
+ const loadProducts=useCallback(async()=>{if(!supabase)return;const r=await supabase.from('products').select(fields).order('created_at',{ascending:false}).limit(300);if(r.error)setError(r.error.message);else setProducts((r.data||[]) as unknown as Product[])},[])
+ const loadOrders=useCallback(async()=>{if(!supabase)return;const [o,s]=await Promise.all([
+  supabase.from('orders').select('id,order_number,total_amount,payment_status,payment_method,created_at,shipping_address,customer_note,profiles!orders_customer_id_fkey(full_name,phone),order_statuses!orders_status_id_fkey(id,status_code,status_name)').order('created_at',{ascending:false}).limit(300),
+  supabase.from('order_statuses').select('id,status_code,status_name,is_active,sort_order').order('sort_order')
+ ]);if(o.error)setError(o.error.message);else setOrders((o.data||[]) as unknown as Order[]);if(s.error)setError(s.error.message);else setStatuses(s.data||[])},[])
+ const refresh=useCallback(async()=>{await Promise.all([loadDashboard(),loadProducts(),loadOrders()])},[loadDashboard,loadProducts,loadOrders])
+ useEffect(()=>{if(!supabase){setChecking(false);setError('Supabase is not configured.');return}let active=true;const verify=async()=>{const {data:d,error:e}=await supabase.auth.getSession();if(!active)return;if(e||!d.session){window.location.replace('/login?next=%2Fadmin');return}setEmail(d.session.user.email||'');const {data:isAdmin,error:roleError}=await supabase.rpc('is_admin');if(!active)return;if(roleError){setError('Admin authorization is not configured.');setChecking(false);return}setAuthorized(!!isAdmin);setChecking(false)};void verify();const {data:l}=supabase.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')window.location.replace('/login?next=%2Fadmin')});return()=>{active=false;l.subscription.unsubscribe()}},[])
+ useEffect(()=>{if(authorized)void refresh()},[authorized,refresh])
+ async function signOut(){if(!supabase)return;await supabase.auth.signOut();window.location.replace('/')}
+ async function saveProduct(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase)return;const form=e.currentTarget;const f=new FormData(e.currentTarget),name=String(f.get('name')||'').trim(),code=String(f.get('product_code')||'').trim(),price=Number(f.get('price'));if(!name||!code||!Number.isFinite(price)||price<0){setError('Enter a product name, product code and valid price.');return}
+ const payload={product_code:code,name,slug:name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+code.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),type:String(f.get('type')||'normal'),price,brand:String(f.get('brand')||'').trim()||null,category:String(f.get('category')||'').trim()||null,scale:String(f.get('scale')||'').trim()||null,description:String(f.get('description')||'').trim()||null,stock_count:Math.max(0,Number(f.get('stock_count')||0)),low_stock_threshold:Math.max(0,Number(f.get('low_stock_threshold')||5)),images:String(f.get('images')||'').split('\n').map(x=>x.trim()).filter(Boolean),is_active:f.get('is_active')==='on'}
+ setSaving(true);setError('');setNotice('');const r=page==='edit-product'&&selected?await supabase.from('products').update(payload).eq('id',selected):await supabase.from('products').insert(payload);setSaving(false);if(r.error){setError(r.error.message);return}setNotice(page==='edit-product'?'Product updated.':'Product added.');await Promise.all([loadProducts(),loadDashboard()]);if(page==='add-product')form.reset()
+ }
+ async function saveOffer(e:React.FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase)return;const form=e.currentTarget;const f=new FormData(e.currentTarget),id=String(f.get('product_id')||''),type=String(f.get('offer_type')||'percentage'),v=Number(f.get('offer_value')),p=products.find(x=>x.id===id);if(!p||!Number.isFinite(v)||v<=0||(type==='percentage'&&v>100)){setError('Choose a product and enter a valid discount.');return}const sale=type==='percentage'?p.price*(1-v/100):p.price-v;if(sale<=0){setError('Offer price must be greater than zero.');return}setSaving(true);setError('');const r=await supabase.from('products').update({sale_price:Number(sale.toFixed(2)),offer_type:type,offer_value:v,offer_label:String(f.get('offer_label')||'').trim()||(type==='percentage'?String(v)+'% OFF':'₹'+String(v)+' OFF'),offer_start_at:String(f.get('offer_start_at')||'')||null,offer_end_at:String(f.get('offer_end_at')||'')||null}).eq('id',id);setSaving(false);if(r.error)setError(r.error.message);else{setNotice('Offer saved.');await loadProducts();form.reset()}}
+ async function clearOffer(id:string){if(!supabase)return;setSaving(true);const r=await supabase.from('products').update({sale_price:null,offer_type:null,offer_value:null,offer_label:null,offer_start_at:null,offer_end_at:null}).eq('id',id);setSaving(false);if(r.error)setError(r.error.message);else{setNotice('Offer removed.');await loadProducts()}}
+ async function updateStatus(orderId:string,statusId:string){if(!supabase)return;const current=orders.find(o=>o.id===orderId);const {data:userData}=await supabase.auth.getUser();setSaving(true);const r=await supabase.from('orders').update({status_id:statusId}).eq('id',orderId);if(r.error){setSaving(false);setError(r.error.message);return}const history=await supabase.from('order_status_history').insert({order_id:orderId,old_status_id:current?.order_statuses?.id||null,new_status_id:statusId,changed_by:userData.user?.id||null,note:'Updated from admin workspace'});setSaving(false);if(history.error)setError('Order updated, but status history could not be recorded: '+history.error.message);else setNotice('Order status updated and recorded.');await Promise.all([loadOrders(),loadDashboard()])}
+ const title=nav.find(x=>x.page===page)?.label||'Overview'
+ const foundProducts=useMemo(()=>products.filter(p=>(p.name+' '+p.product_code+' '+(p.brand||'')).toLowerCase().includes(search.toLowerCase())),[products,search])
+ const foundOrders=useMemo(()=>{const map:Record<string,string[]>={'new-orders':['pending_confirmation'],'pending-orders':['pending_confirmation'],'shipped-orders':['shipped'],'completed-orders':['delivered']};const wanted=map[page];return orders.filter(o=>(page==='new-orders'?new Date(o.created_at)>=new Date(new Date().setHours(0,0,0,0)):(!wanted||wanted.includes(o.order_statuses?.status_code||'')))&&(o.order_number+' '+(o.profiles?.full_name||'')+' '+(o.profiles?.phone||'')).toLowerCase().includes(search.toLowerCase()))},[orders,page,search])
+ if(checking)return <main className="admin-screen-state"><span className="admin-spinner"/><p>VERIFYING ADMIN ACCESS</p></main>
+ if(!authorized)return <main className="admin-screen-state"><div className="admin-state-icon"><ShieldAlert size={26}/></div><span className="admin-eyebrow">THE TOY PITSHOP · RESTRICTED AREA</span><h1>{error?'Admin access unavailable':'Access restricted'}</h1><p>{error||'This account is not assigned an administrator role.'}</p><div className="admin-state-actions"><a className="admin-primary-button" href="/">BACK TO STOREFRONT</a>{supabase&&<button className="admin-secondary-button" onClick={()=>void signOut()}>SIGN OUT</button>}</div></main>
+ const stats=[['Total revenue',money(data.revenue),Activity,'Paid orders · last 30 days'],['Total customers',data.customers,Users,'Registered customer profiles'],['New orders',data.newOrders,Package,'Orders received today'],['Pending orders',data.pending,Clock3,'Awaiting confirmation'],['Shipped orders',data.shipped,Truck,'Currently shipped'],['Completed orders',data.completed,CheckCircle2,'Successfully delivered'],['Listed products',data.products,CarFront,'Active catalogue products'],['Low stock',data.lowStock.length,Boxes,'At or below product threshold']] as const
+ return <div className="admin-layout"><aside className="admin-sidebar"><a className="admin-brand" href="/"><span className="admin-brand-mark"><CarFront size={23}/></span><span><b>THE TOY PITSHOP</b><small>CONTROL CENTRE</small></span></a><div className="admin-sidebar-label">WORKSPACE</div><nav className="admin-nav-list">{nav.map(n=>{const I=n.icon;return <button key={n.page} className={'admin-nav-item '+(page===n.page?'active':'')} onClick={()=>{setPage(n.page);setSearch('');setError('');setNotice('');setSelected('')}}><I size={17}/>{n.label}{page===n.page&&<span/>}</button>})}</nav><div className="admin-sidebar-bottom"><div className="admin-secure-note"><ShieldCheck size={17}/><span><b>Protected workspace</b><small>Admin-only access</small></span></div><button className="admin-logout" onClick={()=>void signOut()}><LogOut size={17}/> Sign out</button></div></aside>
+ <main className="admin-main"><header className="admin-topbar"><div className="admin-breadcrumb">WORKSPACE <span>/</span> <b>{title.toUpperCase()}</b></div><div className="admin-topbar-right"><span className="admin-live-indicator"><i/> ADMIN VERIFIED</span><div className="admin-user"><span className="admin-avatar">{(email[0]||'A').toUpperCase()}</span><span><b>Administrator</b><small>{email}</small></span></div></div></header>
+ <section className="admin-content"><div className="admin-welcome"><div><span className="admin-eyebrow">STORE OPERATIONS</span><h1>{title}<span>.</span></h1><p>{page==='overview'?'Here’s what’s happening across your store today.':'Manage '+title.toLowerCase()+' for The Toy Pitshop.'}</p></div><button className="admin-refresh" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={15} className={loading?'is-spinning':''}/>{loading?'UPDATING':'REFRESH DATA'}</button></div>
+ {error&&<div className="admin-inline-error"><CircleAlert size={17}/>{error}<button onClick={()=>setError('')}><X size={14}/></button></div>}{notice&&<div className="admin-inline-success"><CheckCircle2 size={17}/>{notice}<button onClick={()=>setNotice('')}><X size={14}/></button></div>}
+ {page==='overview'&&<><div className="admin-stats-grid admin-stats-grid-eight">{stats.map(([label,value,Icon,note],i)=><article className="admin-stat-card" key={label}><div className="admin-stat-top"><span>{label}</span><i><Icon size={18}/></i></div><strong>{loading?'—':typeof value==='number'?value.toLocaleString('en-IN'):value}</strong><small><span className="admin-stat-dot"/>{note}</small><div className="admin-stat-index">0{i+1}</div></article>)}</div><div className="admin-section-heading"><div><span className="admin-eyebrow">INVENTORY HEALTH</span><h2>Stock attention</h2></div><span className="admin-section-caption">PRODUCT-SPECIFIC THRESHOLDS</span></div><section className="admin-panel"><div className="admin-panel-heading"><div><Boxes size={18}/><b>Low stock products</b></div><span className="admin-count-pill">{data.lowStock.length} ITEMS</span></div>{data.lowStock.length?<ProductTable rows={data.lowStock}/>:<div className="admin-empty"><CheckCircle2 size={21}/><div><b>Inventory looks healthy</b><p>No active tracked products are below their stock threshold.</p></div></div>}</section></>}
+ {page==='add-product'&&<ProductForm onSubmit={saveProduct} saving={saving}/>}
+ {page==='edit-product'&&<section className="admin-panel admin-management-panel"><Toolbar search={search} setSearch={setSearch} count={foundProducts.length} label="PRODUCTS"/><div className="admin-product-list">{foundProducts.map(p=><button className={'admin-product-row '+(selected===p.id?'selected':'')} key={p.id} onClick={()=>setSelected(p.id)}><Thumb p={p}/><span><b>{p.name}</b><small>{p.product_code} · {money(Number(p.price))}</small></span><Edit3 size={16}/></button>)}</div>{selected&&<div className="admin-edit-form-wrap"><ProductForm product={products.find(p=>p.id===selected)} onSubmit={saveProduct} saving={saving}/></div>}</section>}
+ {page==='offers'&&<><form className="admin-panel admin-form admin-form-panel" onSubmit={saveOffer}><div className="admin-panel-heading"><div><Tag size={18}/><b>Create product offer</b></div><span className="admin-count-pill">EXISTING PRODUCT FIELDS</span></div><div className="admin-form-grid"><label className="admin-field admin-field-wide">PRODUCT<select name="product_id" required defaultValue=""><option value="" disabled>Select a product</option>{products.filter(p=>p.is_active).map(p=><option key={p.id} value={p.id}>{p.name} · {money(Number(p.price))}</option>)}</select></label><label className="admin-field">DISCOUNT TYPE<select name="offer_type"><option value="percentage">Percentage off</option><option value="fixed">Fixed amount off</option></select></label><label className="admin-field">DISCOUNT VALUE<input name="offer_value" type="number" min="0.01" step="0.01" required/></label><label className="admin-field admin-field-wide">OFFER LABEL<input name="offer_label" placeholder="e.g. WEEKEND SPECIAL"/></label><label className="admin-field">STARTS AT<input name="offer_start_at" type="datetime-local"/></label><label className="admin-field">ENDS AT<input name="offer_end_at" type="datetime-local"/></label></div><div className="admin-form-actions"><p>Offer price is calculated and stored in the product’s existing sale and offer fields.</p><button className="admin-primary-button" disabled={saving}><Plus size={15}/>{saving?'SAVING…':'SAVE OFFER'}</button></div></form><div className="admin-section-heading admin-recent-heading"><div><span className="admin-eyebrow">CURRENT DISCOUNTS</span><h2>Products with offers</h2></div></div><section className="admin-panel"><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>REGULAR PRICE</th><th>OFFER PRICE</th><th>OFFER</th><th>ACTION</th></tr></thead><tbody>{products.filter(p=>p.sale_price!==null).map(p=><tr key={p.id}><td>{p.name}</td><td>{money(Number(p.price))}</td><td>{money(Number(p.sale_price))}</td><td>{p.offer_label||p.offer_type||'Offer'}</td><td><button className="admin-table-action danger" onClick={()=>void clearOffer(p.id)} disabled={saving}>REMOVE</button></td></tr>)}</tbody></table></div>{products.every(p=>p.sale_price===null)&&<div className="admin-empty"><Tag size={20}/><div><b>No product offers yet</b><p>Create an offer above to show discounted prices.</p></div></div>}</section></>}
+ {['new-orders','pending-orders','shipped-orders','completed-orders','order-status'].includes(page)&&<OrdersView page={page} orders={page==='order-status'?orders:foundOrders} statuses={statuses} search={search} setSearch={setSearch} updateStatus={updateStatus} saving={saving}/>}
+ <footer className="admin-footer"><span>THE TOY PITSHOP <i>·</i> ADMIN CONSOLE</span><span>LIVE DATA <CheckCircle2 size={13}/></span></footer></section></main></div>
 }
-
-type DashboardData = {
-  products: number
-  categories: number
-  brands: number
-  subscribers: number
-  revenue: number
-  ordersToday: number
-  pendingOrders: number
-  lowStock: ProductRow[]
-  recentProducts: ProductRow[]
-}
-
-const emptyData: DashboardData = {
-  products: 0, categories: 0, brands: 0, subscribers: 0,
-  revenue: 0, ordersToday: 0, pendingOrders: 0,
-  lowStock: [], recentProducts: [],
-}
-
-const money = (value: number) => new Intl.NumberFormat('en-IN', {
-  style: 'currency', currency: 'INR', maximumFractionDigits: 0,
-}).format(value)
-
-const dateLabel = (value: string) => new Intl.DateTimeFormat('en-IN', {
-  day: '2-digit', month: 'short', year: 'numeric',
-}).format(new Date(value))
-
-export function AdminDashboard() {
-  const [checking, setChecking] = useState(true)
-  const [authorized, setAuthorized] = useState(false)
-  const [email, setEmail] = useState('')
-  const [data, setData] = useState<DashboardData>(emptyData)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
-
-  const loadDashboard = useCallback(async () => {
-    const client = supabase
-    if (!client) return
-    setLoading(true)
-    setError('')
-    const [products, categories, brands, subscribers, orders, pendingOrders, paidOrders, lowStock, recentProducts] = await Promise.all([
-      client.from('products').select('id', { count: 'exact', head: true }),
-      client.from('categories').select('id', { count: 'exact', head: true }),
-      client.from('brands').select('id', { count: 'exact', head: true }),
-      client.from('subscribers').select('id', { count: 'exact', head: true }),
-      client.from('orders').select('id', { count: 'exact', head: true }).gte('created_at', new Date(new Date().setHours(0,0,0,0)).toISOString()),
-      client.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
-      client.from('orders').select('total').eq('payment_status', 'paid').gte('created_at', new Date(Date.now() - 30 * 86400000).toISOString()),
-      client.from('products')
-        .select('id,name,sku,price,stock,images,created_at')
-        .lte('stock', 5).order('stock', { ascending: true }).limit(6),
-      client.from('products')
-        .select('id,name,sku,price,stock,images,created_at')
-        .order('created_at', { ascending: false }).limit(6),
-    ])
-
-    const firstError = products.error || categories.error || brands.error ||
-      subscribers.error || orders.error || pendingOrders.error || paidOrders.error || lowStock.error || recentProducts.error
-    if (firstError) {
-      setError(firstError.message)
-      setLoading(false)
-      return
-    }
-
-    setData({
-      products: products.count ?? 0,
-      categories: categories.count ?? 0,
-      brands: brands.count ?? 0,
-      subscribers: subscribers.count ?? 0,
-      revenue: (paidOrders.data ?? []).reduce((sum, order) => sum + Number(order.total ?? 0), 0),
-      ordersToday: orders.count ?? 0,
-      pendingOrders: pendingOrders.count ?? 0,
-      lowStock: (lowStock.data ?? []) as ProductRow[],
-      recentProducts: (recentProducts.data ?? []) as ProductRow[],
-    })
-    setLastUpdated(new Date())
-    setLoading(false)
-  }, [])
-
-  useEffect(() => {
-    const client = supabase
-    if (!client) {
-      setChecking(false)
-      setError('Supabase is not configured. Add the project URL and publishable key to the environment.')
-      return
-    }
-    let active = true
-    const verify = async () => {
-      const { data: sessionData, error: sessionError } = await client.auth.getSession()
-      if (!active) return
-      if (sessionError || !sessionData.session) {
-        window.location.replace('/login?next=%2Fadmin')
-        return
-      }
-      setEmail(sessionData.session.user.email ?? '')
-      const { data: isAdmin, error: roleError } = await client.rpc('is_admin')
-      if (!active) return
-      if (roleError) {
-        setError('Admin authorization is not configured yet. Apply the secure admin access migration, then try again.')
-        setChecking(false)
-        return
-      }
-      if (!isAdmin) {
-        setAuthorized(false)
-        setChecking(false)
-        return
-      }
-      setAuthorized(true)
-      setChecking(false)
-    }
-    void verify()
-    const { data: listener } = client.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') window.location.replace('/login?next=%2Fadmin')
-    })
-    return () => {
-      active = false
-      listener.subscription.unsubscribe()
-    }
-  }, [])
-
-  useEffect(() => {
-    if (authorized) void loadDashboard()
-  }, [authorized, loadDashboard])
-
-  async function signOut() {
-    const client = supabase
-    if (!client) return
-    await client.auth.signOut()
-    window.location.replace('/')
-  }
-
-  if (checking) return <main className="admin-screen-state"><span className="admin-spinner" /><p>VERIFYING ADMIN ACCESS</p></main>
-
-  if (!authorized) return (
-    <main className="admin-screen-state">
-      <div className="admin-state-icon"><ShieldAlert size={26} /></div>
-      <span className="admin-eyebrow">THE TOY PITSHOP · RESTRICTED AREA</span>
-      <h1>{error ? 'Admin access unavailable' : 'Access restricted'}</h1>
-      <p>{error || 'This account is not assigned an administrator role. Contact the store owner if you believe this is a mistake.'}</p>
-      <div className="admin-state-actions">
-        <a className="admin-primary-button" href="/">BACK TO STOREFRONT <ArrowRight size={15} /></a>
-        {supabase && <button className="admin-secondary-button" onClick={() => void signOut()}>SIGN OUT <LogOut size={15} /></button>}
-      </div>
-    </main>
-  )
-
-  const stats = [
-    { label: 'Total revenue', value: money(data.revenue), icon: Activity, note: 'Paid orders · last 30 days' },
-    { label: 'Orders today', value: data.ordersToday, icon: Package, note: 'Orders received today' },
-    { label: 'Total products', value: data.products, icon: CarFront, note: 'All catalogue items' },
-    { label: 'Low stock', value: data.lowStock.length, icon: Boxes, note: 'At or below 5 units' },
-    { label: 'Subscribers', value: data.subscribers, icon: Mail, note: 'Newsletter audience' },
-    { label: 'Pending orders', value: data.pendingOrders, icon: Clock3, note: 'Awaiting confirmation' },
-  ]
-
-  return (
-    <div className="admin-layout">
-      <aside className="admin-sidebar">
-        <a className="admin-brand" href="/" aria-label="The Toy Pitshop storefront">
-          <span className="admin-brand-mark"><CarFront size={23} /></span>
-          <span><b>THE TOY PITSHOP</b><small>CONTROL CENTRE</small></span>
-        </a>
-        <div className="admin-sidebar-label">WORKSPACE</div>
-        <a className="admin-nav-item active" href="/admin"><Activity size={17} /> Overview <span /></a>
-        <div className="admin-sidebar-bottom">
-          <div className="admin-secure-note"><ShieldCheck size={17} /><span><b>Protected workspace</b><small>Admin-only access</small></span></div>
-          <button className="admin-logout" onClick={() => void signOut()}><LogOut size={17} /> Sign out</button>
-        </div>
-      </aside>
-
-      <main className="admin-main">
-        <header className="admin-topbar">
-          <div className="admin-breadcrumb">WORKSPACE <span>/</span> <b>OVERVIEW</b></div>
-          <div className="admin-topbar-right">
-            <span className="admin-live-indicator"><i /> ADMIN VERIFIED</span>
-            <div className="admin-user"><span className="admin-avatar">{(email[0] || 'A').toUpperCase()}</span><span><b>Administrator</b><small>{email}</small></span></div>
-          </div>
-        </header>
-
-        <section className="admin-content">
-          <div className="admin-welcome">
-            <div><span className="admin-eyebrow">STORE OPERATIONS</span><h1>Dashboard<span>.</span></h1><p>Here’s what’s happening across your store today.</p></div>
-            <button className="admin-refresh" onClick={() => void loadDashboard()} disabled={loading}><RefreshCw size={15} className={loading ? 'is-spinning' : ''} /> {loading ? 'UPDATING' : 'REFRESH DATA'}</button>
-          </div>
-
-          {error && <div className="admin-inline-error" role="alert"><CircleAlert size={17} /><span>{error}</span></div>}
-
-          <div className="admin-stats-grid">
-            {stats.map((stat, index) => {
-              const Icon = stat.icon
-              return <article className="admin-stat-card" key={stat.label}>
-                <div className="admin-stat-top"><span>{stat.label}</span><i><Icon size={18} /></i></div>
-                <strong>{loading ? '—' : typeof stat.value === 'number' ? stat.value.toLocaleString('en-IN') : stat.value}</strong>
-                <small><span className="admin-stat-dot" />{stat.note}</small>
-                <div className="admin-stat-index">0{index + 1}</div>
-              </article>
-            })}
-          </div>
-
-          <div className="admin-section-heading"><div><span className="admin-eyebrow">INVENTORY HEALTH</span><h2>Stock attention</h2></div><span className="admin-section-caption">LOW-STOCK THRESHOLD</span></div>
-          <section className="admin-panel">
-            <div className="admin-panel-heading"><div><Boxes size={18} /><b>Low stock products</b></div><span className="admin-count-pill">{data.lowStock.length} ITEMS</span></div>
-            {loading ? <div className="admin-table-state">Loading inventory…</div> : data.lowStock.length === 0 ? (
-              <div className="admin-empty"><CheckCircle2 size={21} /><div><b>Inventory looks healthy</b><p>No products are currently at or below their low-stock limit.</p></div></div>
-            ) : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>PRICE</th><th>AVAILABLE</th><th>STATUS</th></tr></thead><tbody>
-              {data.lowStock.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.images?.[0] ? <img src={product.images[0]} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td><b>{product.stock}</b></td><td><span className={product.stock === 0 ? 'admin-stock-badge out' : 'admin-stock-badge low'}>{product.stock === 0 ? 'OUT OF STOCK' : 'LOW STOCK'}</span></td></tr>)}
-            </tbody></table></div>}
-          </section>
-
-          <div className="admin-section-heading admin-recent-heading"><div><span className="admin-eyebrow">CATALOGUE ACTIVITY</span><h2>Recently added</h2></div><span className="admin-section-caption">LATEST 6 PRODUCTS</span></div>
-          <section className="admin-panel">
-            <div className="admin-panel-heading"><div><Clock3 size={18} /><b>Latest catalogue updates</b></div><span className="admin-count-pill">LIVE DATA</span></div>
-            {loading ? <div className="admin-table-state">Loading products…</div> : data.recentProducts.length === 0 ? (
-              <div className="admin-empty"><Package size={21} /><div><b>Your catalogue is ready for its first product</b><p>New products will appear here as they are added.</p></div></div>
-            ) : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>SKU</th><th>PRICE</th><th>STOCK</th><th>ADDED</th></tr></thead><tbody>
-              {data.recentProducts.map(product => <tr key={product.id}><td><div className="admin-product-cell">{product.images?.[0] ? <img src={product.images[0]} alt="" /> : <span className="admin-product-placeholder"><Package size={17} /></span>}<b>{product.name}</b></div></td><td>{product.sku || '—'}</td><td>{money(Number(product.price))}</td><td>{product.stock}</td><td>{dateLabel(product.created_at)}</td></tr>)}
-            </tbody></table></div>}
-          </section>
-
-          <footer className="admin-footer"><span>THE TOY PITSHOP <i>·</i> ADMIN CONSOLE</span><span>{lastUpdated ? <>LAST SYNCED {lastUpdated.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</> : 'WAITING FOR DATA'} <CheckCircle2 size={13} /></span></footer>
-        </section>
-      </main>
-    </div>
-  )
-}
+function Thumb({p}:{p:Product}){const src=Array.isArray(p.images)?p.images[0]:'';return src?<img className="admin-product-thumb" src={src} alt=""/>:<span className="admin-product-thumb admin-product-thumb-empty"><Package size={17}/></span>}
+function ProductTable({rows}:{rows:Product[]}){return <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>PRODUCT</th><th>CODE</th><th>PRICE</th><th>AVAILABLE</th><th>STATUS</th></tr></thead><tbody>{rows.map(p=><tr key={p.id}><td><div className="admin-product-cell"><Thumb p={p}/><b>{p.name}</b></div></td><td>{p.product_code}</td><td>{money(Number(p.price))}</td><td>{p.stock_count}</td><td><span className={'admin-stock-badge '+(p.stock_count===0?'out':'low')}>{p.stock_count===0?'OUT OF STOCK':'LOW STOCK'}</span></td></tr>)}</tbody></table></div>}
+function Toolbar({search,setSearch,count,label}:{search:string;setSearch:(s:string)=>void;count:number;label:string}){return <div className="admin-management-toolbar"><div className="admin-search"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by name or code"/></div><span className="admin-count-pill">{count} {label}</span></div>}
+function ProductForm({product,onSubmit,saving}:{product?:Product;onSubmit:(e:React.FormEvent<HTMLFormElement>)=>void;saving:boolean}){return <form className="admin-panel admin-form admin-form-panel" onSubmit={onSubmit}><div className="admin-panel-heading"><div><CarFront size={18}/><b>{product?'Edit product details':'New catalogue product'}</b></div><span className="admin-count-pill">PRODUCT CATALOGUE</span></div><div className="admin-form-grid"><label className="admin-field">PRODUCT CODE<input name="product_code" required defaultValue={product?.product_code||''} placeholder="TP-001"/></label><label className="admin-field">PRODUCT NAME<input name="name" required defaultValue={product?.name||''}/></label><label className="admin-field">PRODUCT TYPE<select name="type" defaultValue={product?.type||'normal'}><option value="normal">Normal</option><option value="featured">Featured</option></select></label><label className="admin-field">PRICE (₹)<input name="price" type="number" min="0" step="0.01" required defaultValue={product?.price??''}/></label><label className="admin-field">BRAND<input name="brand" defaultValue={product?.brand||''}/></label><label className="admin-field">CATEGORY<input name="category" defaultValue={product?.category||''}/></label><label className="admin-field">SCALE<input name="scale" defaultValue={product?.scale||''} placeholder="1:64"/></label><label className="admin-field">STOCK COUNT<input name="stock_count" type="number" min="0" defaultValue={product?.stock_count??0}/></label><label className="admin-field">LOW STOCK THRESHOLD<input name="low_stock_threshold" type="number" min="0" defaultValue={product?.low_stock_threshold??5}/></label><label className="admin-field admin-field-wide">IMAGE URLS <textarea name="images" rows={3} defaultValue={Array.isArray(product?.images)?product.images.join('\n'):''} placeholder="One image URL per line"/></label><label className="admin-field admin-field-wide">DESCRIPTION<textarea name="description" rows={3} defaultValue={product?.description||''}/></label><label className="admin-check-field"><input name="is_active" type="checkbox" defaultChecked={product?.is_active??true}/> LIST PRODUCT IN STOREFRONT</label></div><div className="admin-form-actions"><p>Uses the existing products table. No database schema changes.</p><button className="admin-primary-button" disabled={saving}><CheckCircle2 size={15}/>{saving?'SAVING…':product?'UPDATE PRODUCT':'ADD PRODUCT'}</button></div></form>}
+function OrdersView({page,orders,statuses,search,setSearch,updateStatus,saving}:{page:string;orders:Order[];statuses:Status[];search:string;setSearch:(s:string)=>void;updateStatus:(o:string,s:string)=>void;saving:boolean}){return <section className="admin-panel admin-management-panel"><Toolbar search={search} setSearch={setSearch} count={orders.length} label="ORDERS"/><div className="admin-table-wrap"><table className="admin-table admin-orders-table"><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th>TOTAL</th><th>PAYMENT</th><th>STATUS</th><th>UPDATE STATUS</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td><b>{o.order_number}</b></td><td><span className="admin-customer-cell">{o.profiles?.full_name||'Customer'}<small>{o.profiles?.phone||''}</small></span></td><td>{date(o.created_at)}</td><td>{money(Number(o.total_amount))}</td><td><span className={'admin-payment-badge '+(o.payment_status==='paid'?'paid':'')}>{o.payment_status}</span></td><td>{o.order_statuses?.status_name||'Unknown'}</td><td><select className="admin-status-select" value={o.order_statuses?.id||''} onChange={e=>updateStatus(o.id,e.target.value)} disabled={saving}><option value="" disabled>Choose</option>{statuses.map(s=><option key={s.id} value={s.id}>{s.status_name}</option>)}</select></td></tr>)}</tbody></table></div>{orders.length===0&&<div className="admin-empty"><Package size={20}/><div><b>No orders found</b><p>{page==='new-orders'?'Orders received today':'Orders in this status will appear here.'}</p></div></div>}</section>}
