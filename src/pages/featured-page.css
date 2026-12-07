@@ -207,6 +207,9 @@
   .featured-page-desktop-filters { display: none; }
   .featured-page-mobile-filter-button { display: inline-flex; min-height: 44px; font-size: 12px; }
   .featured-page-view-toggle { display: flex; }
+  .featured-page-view-toggle button { width: 44px; min-height: 44px; }
+  .featured-page-chips button { min-height: 44px; }
+  .featured-page-card .featured-card__wishlist { width: 44px; height: 44px; }
   .featured-page-results { font-size: 12px; }
   .featured-page-results span:last-child { font-size: 10px; }
   .featured-page-spotlight-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding: 2px 2px 14px; }
