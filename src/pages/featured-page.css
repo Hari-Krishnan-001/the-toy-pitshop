@@ -206,7 +206,7 @@
   .featured-page-sort select { max-width: 105px; min-height: 42px; font-size: 12px; }
   .featured-page-desktop-filters { display: none; }
   .featured-page-mobile-filter-button { display: inline-flex; min-height: 44px; font-size: 12px; }
-  .featured-page-view-toggle { display: none; }
+  .featured-page-view-toggle { display: flex; }
   .featured-page-results { font-size: 12px; }
   .featured-page-results span:last-child { font-size: 10px; }
   .featured-page-spotlight-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding: 2px 2px 14px; }
@@ -264,9 +264,16 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .featured-page-shell *, .featured-page-shell *::before, .featured-page-shell *::after { animation: none; transition: none; scroll-behavior: auto; }
-  .featured-page-title-mask > span { transform: none; }
-  .featured-page-speed-lines,.featured-page-marquee { display: none; }
-  .featured-page-gauge-needle { transform: rotate(0); }
-  .featured-page-grid-wrap::before,.featured-page-flight { display: none; }
-  .featured-page-card { transform: none; filter: none; opacity: 1; }
+  .featured-page-shell .featured-page-title-mask > span,
+  .featured-page-shell .featured-page-gauge-needle,
+  .featured-page-shell .featured-page-speed-lines i,
+  .featured-page-shell .featured-page-marquee-track,
+  .featured-page-shell .featured-page-spotlight-item .featured-card__media::after,
+  .featured-page-shell .featured-page-skeleton__media { animation: none; transition: none; }
+  .featured-page-shell .featured-page-title-mask > span { transform: none; }
+  .featured-page-shell .featured-page-speed-lines,.featured-page-shell .featured-page-marquee { display: none; }
+  .featured-page-shell .featured-page-gauge-needle { transform: rotate(0); }
+  .featured-page-shell .featured-page-grid-wrap::before,.featured-page-shell .featured-page-flight { display: none; }
+  .featured-page-shell .featured-page-card,
+  .featured-page-shell .featured-page-card:hover { animation: none; transform: none; filter: none; opacity: 1; }
 }
