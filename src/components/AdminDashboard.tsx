@@ -157,7 +157,7 @@ function ProductForm({product,onSubmit,saving}:{product?:Product;onSubmit:(e:Rea
  <label className="admin-field">PRODUCT TYPE<AdminDropdown name="type" value={productType} onChange={value=>{setProductType(value);if(!product&&productName)setGeneratedCode(makeProductCode(productName,value))}} options={[{value:"normal",label:"Normal"},{value:"featured",label:"Featured"}]}/></label>
  <label className="admin-field">PRICE (₹)<input name="price" type="number" min="0" step="0.01" required defaultValue={product?.price??''}/></label>
  <label className="admin-field">BRAND<input name="brand" defaultValue={product?.brand||''}/></label>
- <label className="admin-field">CATEGORY<AdminDropdown name="category" defaultValue={product?.category||''} placeholder="Select category" required options={[{value:"DIE-CAST",label:"DIE-CAST"},{value:"RC CAR",label:"RC CAR"}]}/></label>
+ <label className="admin-field">CATEGORY<AdminDropdown name="category" defaultValue={product?.category==='Die-Cast'?'DIE-CAST':product?.category==='RC Cars'?'RC CAR':product?.category||''} placeholder="Select category" required options={[{value:"DIE-CAST",label:"DIE-CAST"},{value:"RC CAR",label:"RC CAR"}]}/></label>
  <label className="admin-field">SCALE<input name="scale" defaultValue={product?.scale||''} placeholder="1:64"/></label>
  <label className="admin-field">STOCK COUNT<input name="stock_count" type="number" min="0" defaultValue={product?.stock_count??0}/></label>
  <label className="admin-field">LOW STOCK THRESHOLD<input name="low_stock_threshold" type="number" min="0" defaultValue={product?.low_stock_threshold??5}/></label>
