@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react'
 import { SiteHeader } from './components/SiteHeader'
 import { HeroShowcase } from './components/HeroShowcase'
 import { SiteFooter } from './components/SiteFooter'
-import { FeaturedProducts } from './components/FeaturedProducts'
+import { FeaturedProducts, NormalProducts } from './components/FeaturedProducts'
 import { NewArrivals } from './components/NewArrivals'
 import { OfferBanner } from './components/OfferBanner'
 import { useHomeData } from './hooks/useHomeData'
@@ -21,6 +21,7 @@ export default function App() {
       <NewArrivals products={newArrivals} loading={loading} error={error} demoMode={demoMode} />
 
       <FeaturedProducts products={featured} loading={loading} error={error} demoMode={demoMode} />
+      <NormalProducts products={featured} loading={loading} error={error} />
 
       <section className="home-category-grid" aria-label="Shop categories">
         {loading ? <><div className="category-skeleton" /><div className="category-skeleton" /></> : orderedCategories.map(category => {
