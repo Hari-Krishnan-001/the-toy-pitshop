@@ -82,8 +82,7 @@ export function useReviews() {
           .select('id,name,slug').in('id', productIds)
         if (productsError) throw productsError
         // Without the safe public view, never infer identity or buyer verification from private tables.
-        const names = new Map<string, string>()
-        const productMap = new Map((products.data ?? []).map(row => [row.id, row] as const))
+        const productMap = new Map((products ?? []).map(row => [row.id, row] as const))
         const normalized: HomeReview[] = items.map(row => {
           const product = productMap.get(row.product_id)
           return {
