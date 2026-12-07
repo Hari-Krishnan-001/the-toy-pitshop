@@ -34,7 +34,7 @@ export function AdminDashboard(){
   ])
   const e=rev.error||cus.error||newO.error||pend.error||ship.error||done.error||prod.error||low.error
   if(e)setError(e.message)
-  setData({revenue:(rev.data||[]).reduce((s,r)=>s+Number(r.total_amount||0),0),customers:cus.count||0,newOrders:newO.count||0,pending:pend.count||0,shipped:ship.count||0,completed:done.count||0,products:prod.count||0,lowStock:((low.data||[]) as unknown as (Product & {track_inventory:boolean})[]).filter(p=>p.stock_count<=p.low_stock_threshold).slice(0,8)})
+  setData({revenue:(rev.data||[]).reduce((s,r)=>s+Number(r.total_amount||0),0),customers:cus.count||0,newOrders:newO.count||0,pending:pend.count||0,shipped:ship.count||0,completed:done.count||0,products:prod.count||0,lowStock:((low.data||[]) as unknown as (Product & {track_inventory:boolean})[]).filter(p=>p.stock_count<=p.low_stock_threshold)})
   setLoading(false)
  },[])
  const loadProducts=useCallback(async()=>{if(!supabase)return;const r=await supabase.from('products').select(fields).order('created_at',{ascending:false}).limit(300);if(r.error)setError(r.error.message);else setProducts((r.data||[]) as unknown as Product[])},[])
