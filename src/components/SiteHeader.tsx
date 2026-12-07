@@ -1,24 +1,39 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCartCount } from '../lib/storefront'
 import { supabase } from '../lib/supabase'
-import { ChevronDown, Headphones, Heart, LogOut, MapPin, Menu, Package, Search, ShoppingCart, UserRound, X } from 'lucide-react'
+import { ChevronDown, Headphones, Heart, LogOut, MapPin, Menu, Package, Search, ShieldCheck, ShoppingCart, UserRound, X } from 'lucide-react'
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [supportOpen, setSupportOpen] = useState(false)
   const [isSignedIn, setIsSignedIn] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
   const [cartCount, setCartCount] = useState(getCartCount)
   const [cartBump, setCartBump] = useState(false)
   const accountMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!supabase) return
-    supabase.auth.getSession().then(({ data }) => setIsSignedIn(Boolean(data.session)))
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsSignedIn(Boolean(session))
+    let active = true
+    const checkAdmin = async (signedIn: boolean) => {
+      if (!signedIn) { if (active) setIsAdmin(false); return }
+      const { data, error } = await supabase.rpc('is_admin')
+      if (active) setIsAdmin(!error && data === true)
+    }
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return
+      const signedIn = !error && Boolean(data.session)
+      setIsSignedIn(signedIn)
+      void checkAdmin(signedIn)
     })
-    return () => subscription.unsubscribe()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const signedIn = Boolean(session)
+      setIsSignedIn(signedIn)
+      setIsAdmin(false)
+      window.setTimeout(() => { void checkAdmin(signedIn) }, 0)
+    })
+    return () => { active = false; subscription.unsubscribe() }
   }, [])
 
   useEffect(() => {
@@ -82,6 +97,7 @@ export function SiteHeader() {
           </button>
           {accountOpen && <div className="account-dropdown" role="menu">
             <div className="account-dropdown-heading"><span>{isSignedIn ? 'WELCOME BACK' : 'YOUR ACCOUNT'}</span><strong>{isSignedIn ? 'Manage your collection' : 'Sign in for the full experience'}</strong></div>
+            {isAdmin && <a role="menuitem" className="account-admin-link" href="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck/><span>Admin Control Centre</span></a>}
             <a role="menuitem" href="/profile" onClick={() => setAccountOpen(false)}><UserRound/><span>My Profile</span></a>
             <a role="menuitem" href="/orders" onClick={() => setAccountOpen(false)}><Package/><span>My Orders</span></a>
             <a role="menuitem" href="/wishlist" onClick={() => setAccountOpen(false)}><Heart/><span>Wishlist</span></a>

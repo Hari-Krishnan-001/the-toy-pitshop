@@ -1180,3 +1180,8 @@
 @keyframes support-modal-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:760px){.header-actions{gap:11px}.account-trigger{gap:5px}.account-trigger span{font-size:10px}.support-link{width:35px;height:35px}.account-dropdown{top:calc(100% + 13px)}.support-modal{padding:28px 23px}}
 @media(prefers-reduced-motion:reduce){.account-dropdown,.support-modal,.support-modal-backdrop{animation:none}}
+
+/* Role-gated admin entry in the account menu */
+.account-dropdown>a.account-admin-link{color:#fff;background:rgba(230,59,53,.09);border:1px solid rgba(230,59,53,.2);margin:4px 0 7px}
+.account-dropdown>a.account-admin-link svg{color:var(--red)}
+.account-dropdown>a.account-admin-link:hover{background:rgba(230,59,53,.18);border-color:rgba(230,59,53,.4)}
