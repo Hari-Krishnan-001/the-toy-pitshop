@@ -40,7 +40,7 @@ export function useOffer() {
       // This table is optional. A missing table intentionally falls back without breaking the homepage.
       const { data, error } = await supabase.from('banners')
         .select('title,subtitle,discount_text,promo_code,cta_label,cta_href,ends_at,image_url,is_active')
-        .eq('key', 'home_offer').eq('is_active', true).maybeSingle()
+        .eq('key', 'home_offer').maybeSingle()
       if (error || !data || !active) return
       setOffer(withExpiry({
         title: data.title ?? LOCAL_OFFER_CONFIG.title,
