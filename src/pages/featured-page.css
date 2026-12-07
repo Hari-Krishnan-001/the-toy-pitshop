@@ -28,7 +28,7 @@
 }
 .featured-page-hero-copy { position: relative; z-index: 2; max-width: 1000px; }
 .featured-page-eyebrow { display: inline-block; color: #e75b53; font-size: 10px; font-weight: 800; letter-spacing: .24em; }
-.featured-page-hero h1 { margin: 22px 0 16px; color: #f4f2ef; font: 900 clamp(58px,8.1vw,112px)/.86 var(--display); letter-spacing: -.045em; text-transform: uppercase; }
+.featured-page-hero h1 { margin: 22px 0 16px; color: #f4f2ef; font: italic 900 clamp(58px,8.1vw,112px)/.86 var(--display); letter-spacing: -1.7px; text-transform: uppercase; }
 .featured-page-title-mask { display: block; overflow: hidden; padding-bottom: .06em; }
 .featured-page-title-mask > span { display: block; transform: translateY(110%); animation: featured-page-title-reveal .82s var(--featured-page-ease) .08s forwards; }
 .featured-page-hero h1 em { color: var(--featured-page-red); font-style: normal; }
@@ -166,6 +166,18 @@
 .featured-page-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .featured-page-shell button:focus-visible,.featured-page-shell select:focus-visible,.featured-page-shell input:focus-visible,.featured-page-shell a:focus-visible { outline: 2px solid #f16a62; outline-offset: 3px; }
 .featured-page-shell button:disabled { cursor: not-allowed; opacity: .55; }
+
+/* The three featured leaders get a slow, restrained showroom reflection. */
+.featured-page-spotlight-item .featured-card__media::after {
+  opacity: .12;
+  animation: featured-page-spotlight-shine 7.5s var(--featured-page-ease) infinite;
+}
+@keyframes featured-page-spotlight-shine {
+  0%, 72% { opacity: 0; transform: translateX(-65%) rotate(22deg); }
+  84% { opacity: .32; }
+  100% { opacity: 0; transform: translateX(65%) rotate(22deg); }
+}
+
 @keyframes featured-page-title-reveal { to { transform: translateY(0); } }
 @keyframes featured-page-gauge-sweep { from { transform: rotate(-58deg); } to { transform: rotate(48deg); } }
 @keyframes featured-page-gauge-idle { 0%,100% { transform: rotate(48deg); } 50% { transform: rotate(45deg); } }
