@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getCartCount } from '../lib/storefront'
 import { supabase } from '../lib/supabase'
-import { ChevronDown, CircleHelp, Heart, LogOut, MapPin, Menu, Package, Search, ShoppingCart, UserRound, X } from 'lucide-react'
+import { ChevronDown, Headphones, Heart, LogOut, MapPin, Menu, Package, Search, ShoppingCart, UserRound, X } from 'lucide-react'
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
@@ -34,8 +34,15 @@ export function SiteHeader() {
   }, [])
 
   async function handleSignOut() {
-    if (supabase) await supabase.auth.signOut()
+    if (supabase) {
+      const { error } = await supabase.auth.signOut()
+      if (error) {
+        console.error('[Toy Pitshop] Sign out failed:', error)
+        return
+      }
+    }
     setAccountOpen(false)
+    window.location.assign('/login')
   }
 
   return <header className="site-header">
@@ -62,7 +69,7 @@ export function SiteHeader() {
             : <a className="account-login" role="menuitem" href="/login"><LogOut/><span>Login / Sign Up</span></a>}
         </div>}
       </div>
-      <a className="support-link" href="mailto:hello@thetoypitshop.com" aria-label="Contact support" title="Contact support"><CircleHelp/></a>
+      <a className="support-link" href="mailto:hello@thetoypitshop.com" aria-label="Contact support" title="Contact support"><Headphones/></a>
       <a className="cart-link" href="/cart" aria-label="Shopping cart"><ShoppingCart/><span className={`cart-count ${cartBump ? 'is-bumping' : ''}`}>{cartCount}</span></a>
     </div>
   </header>
