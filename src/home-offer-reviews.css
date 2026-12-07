@@ -54,6 +54,7 @@
 .pitlane-review-layout{display:grid;grid-template-columns:minmax(220px,.78fr) minmax(0,2.2fr);gap:20px;align-items:stretch}
 .pitlane-rating-summary{padding:20px;background:linear-gradient(145deg,#1a1414,#111);border:1px solid rgba(255,255,255,.1);border-radius:11px;opacity:0;transform:translateY(14px);transition:opacity .65s cubic-bezier(.2,.9,.2,1),transform .65s cubic-bezier(.2,.9,.2,1)}
 .pitlane-rating-summary.is-visible{opacity:1;transform:translateY(0)}
+.pitlane-rating-summary.is-visible .pitlane-distribution-row>i>b{transform:scaleX(var(--rating-fill,0))}
 .pitlane-summary-label{color:#d56a63;font-size:8px;font-weight:800;letter-spacing:2px}
 .pitlane-average{display:block;margin:8px 0 1px;color:#fff;font:900 62px/.9 var(--display)}
 .pitlane-stars{display:inline-flex;align-items:center;gap:3px;color:#e9bd50}
