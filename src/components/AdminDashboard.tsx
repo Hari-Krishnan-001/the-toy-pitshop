@@ -14,7 +14,7 @@ const nav:{page:Page;label:string;icon:typeof Activity}[]=[
  {page:'overview',label:'Overview',icon:LayoutDashboard},{page:'add-product',label:'Add Product',icon:Plus},{page:'edit-product',label:'Edit Product',icon:Edit3},{page:'offers',label:'Add Offers',icon:Tag},{page:'new-orders',label:'New Orders',icon:Package},{page:'pending-orders',label:'Pending Orders',icon:Clock3},{page:'shipped-orders',label:'Shipped Orders',icon:Truck},{page:'completed-orders',label:'Completed Orders',icon:CheckCircle2},{page:'order-status',label:'Order Status',icon:Activity}
 ]
 export function AdminDashboard(){
- const client = client
+ const client = supabase
  const [checking,setChecking]=useState(true),[authorized,setAuthorized]=useState(false),[email,setEmail]=useState('')
  const [page,setPage]=useState<Page>('overview'),[products,setProducts]=useState<Product[]>([]),[orders,setOrders]=useState<Order[]>([]),[statuses,setStatuses]=useState<Status[]>([])
  const [data,setData]=useState({revenue:0,customers:0,newOrders:0,pending:0,shipped:0,completed:0,products:0,lowStock:[] as Product[]})
