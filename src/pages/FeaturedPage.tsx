@@ -258,7 +258,7 @@ function ProductCardView({ product, index, onQuickView, onToast }: {
   }
 
   return (
-    <article ref={cardRef} className="featured-card featured-page-card" style={{ '--card-index': index } as React.CSSProperties} onPointerMove={pointerMove} onPointerLeave={resetPointer}>
+    <article ref={cardRef} className="featured-card featured-page-card is-revealed" style={{ '--card-index': index } as React.CSSProperties} onPointerMove={pointerMove} onPointerLeave={resetPointer}>
       <div className="featured-card__media">
         {product.image ? <img className="featured-card__image featured-card__image--primary" src={product.image} alt={product.name} loading="lazy" decoding="async" /> : <div className="featured-card__placeholder"><span>THE TOY PITSHOP</span><b>{product.category}</b></div>}
         {product.images[1] && <img className="featured-card__image featured-card__image--secondary" src={product.images[1]} alt="" loading="lazy" decoding="async" />}
@@ -301,8 +301,8 @@ function QuickView({ product, onClose, onToast, triggerRef }: {
       if (!focusable.length) return
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) { event.preventDefault(); last.focus() }
+      else if (!event.shiftKey && (document.activeElement === last || document.activeElement === dialogRef.current)) { event.preventDefault(); first.focus() }
     }
     document.addEventListener('keydown', keydown)
     return () => {
