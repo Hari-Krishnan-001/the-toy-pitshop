@@ -9,7 +9,7 @@ function dateLabel(value: string) {
   return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 function Stars({ rating }: { rating: number }) {
-  return <span className="pitlane-stars" aria-label={rating + ' out of 5 stars'}>{[1, 2, 3, 4, 5].map(value => <Star key={value} size={13} fill={value <= rating ? 'currentColor' : 'none'} />)}</span>
+  return <span className="pitlane-stars" aria-label={rating + ' out of 5 stars'}>{[1, 2, 3, 4, 5].map(value => <Star key={value} size={13} className="pitlane-star" fill={value <= rating ? 'currentColor' : 'none'} />)}</span>
 }
 
 export function CustomerReviews() {
