@@ -14,20 +14,21 @@ export function SiteHeader() {
   const accountMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!supabase) return
+    const client = supabase
+    if (!client) return
     let active = true
     const checkAdmin = async (signedIn: boolean) => {
       if (!signedIn) { if (active) setIsAdmin(false); return }
-      const { data, error } = await supabase.rpc('is_admin')
+      const { data, error } = await client.rpc('is_admin')
       if (active) setIsAdmin(!error && data === true)
     }
-    supabase.auth.getSession().then(({ data, error }) => {
+    client.auth.getSession().then(({ data, error }) => {
       if (!active) return
       const signedIn = !error && Boolean(data.session)
       setIsSignedIn(signedIn)
       void checkAdmin(signedIn)
     })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
       const signedIn = Boolean(session)
       setIsSignedIn(signedIn)
       setIsAdmin(false)
