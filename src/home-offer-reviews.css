@@ -63,8 +63,8 @@
 .pitlane-distribution-row>span{display:flex;align-items:center;gap:3px;color:#bcb5b3;font-size:9px}
 .pitlane-distribution-row>span svg{color:#d8ad45}
 .pitlane-distribution-row>i{height:5px;overflow:hidden;border-radius:6px;background:#333}
-.pitlane-distribution-row>i>b{display:block;width:100%;height:100%;transform:scaleX(0)!important;transform-origin:left center;border-radius:6px;background:var(--red);transition:transform .75s cubic-bezier(.2,.9,.2,1)}
-.pitlane-rating-summary.is-visible .pitlane-distribution-row>i>b{transform:scaleX(var(--rating-fill,0))!important}
+.pitlane-distribution-row>i>b{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left center;border-radius:6px;background:var(--red);transition:transform .75s cubic-bezier(.2,.9,.2,1)}
+
 .pitlane-distribution-row>small{color:#858080;font-size:9px;text-align:right}
 .pitlane-review-main{min-width:0}
 .pitlane-carousel-controls{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;color:#8d8583;font-size:8px;font-weight:800;letter-spacing:1.6px}
