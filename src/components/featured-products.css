@@ -406,3 +406,18 @@
 /* The navbar keeps its existing geometry; only the cart count receives feedback. */
 .cart-count.is-bumping { animation:fp-cart-bump .42s var(--fp-ease); }
 @keyframes fp-cart-bump { 0%,100% { transform:scale(1); } 45% { transform:scale(1.28); } }
+
+.normal-products {
+  margin-top: 8px;
+}
+.normal-products__eyebrow {
+  flex: 0 0 auto;
+  color: var(--fp-muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+@media (max-width: 760px) {
+  .normal-products { margin-top: 4px; }
+  .normal-products__eyebrow { font-size: 7px; }
+}
