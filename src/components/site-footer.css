@@ -32,6 +32,7 @@
 .site-footer__race-car{position:absolute;left:0;top:3px;width:52px;height:27px;color:var(--red);transform:translateX(0)}
 .site-footer.is-revealed .site-footer__race-car{animation:site-footer-drive .9s cubic-bezier(.2,.9,.2,1) .12s both}
 .site-footer__grid{display:grid;grid-template-columns:1.35fr .8fr .9fr 1.15fr;gap:clamp(22px,4vw,58px);padding-bottom:54px}
+.site-footer__grid--compact{grid-template-columns:1.35fr .8fr 1.15fr}
 .site-footer__column{min-width:0;opacity:0;transform:translateY(18px);transition:opacity .65s cubic-bezier(.2,.9,.2,1),transform .65s cubic-bezier(.2,.9,.2,1);transition-delay:calc(var(--site-footer-index,0)*.1s)}
 .site-footer.is-revealed .site-footer__column{opacity:1;transform:translateY(0)}
 .site-footer__brand{--site-footer-index:0}.site-footer__nav-column:nth-of-type(2){--site-footer-index:1}.site-footer__nav-column:nth-of-type(3){--site-footer-index:2}.site-footer__contact{--site-footer-index:3}
