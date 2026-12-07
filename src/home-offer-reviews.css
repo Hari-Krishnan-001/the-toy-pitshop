@@ -10,11 +10,11 @@
 .pitlane-stripe{position:absolute;z-index:-1;inset:-50% auto -50% 52%;width:12%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(230,59,53,.09),transparent);pointer-events:none}
 .pitlane-lights{position:absolute;top:15px;left:20px;display:flex;gap:7px;z-index:2}
 .pitlane-lights span{width:9px;height:9px;border-radius:50%;background:#f03b35;box-shadow:0 0 9px rgba(230,59,53,.65);opacity:.25}
-.pitlane-offer.is-entered .pitlane-lights span{animation:pitlane-start-light 1.25s cubic-bezier(.2,.9,.2,1) both,pitlane-light-pulse 3.4s 1.25s ease-in-out infinite}
-.pitlane-offer.is-entered .pitlane-lights span:nth-child(2){animation-delay:.2s,1.25s}
-.pitlane-offer.is-entered .pitlane-lights span:nth-child(3){animation-delay:.4s,1.25s}
-.pitlane-offer.is-entered .pitlane-lights span:nth-child(4){animation-delay:.6s,1.25s}
-.pitlane-offer.is-entered .pitlane-lights span:nth-child(5){animation-delay:.8s,1.25s}
+.pitlane-offer.is-entered .pitlane-lights span{animation:pitlane-start-light .95s cubic-bezier(.2,.9,.2,1) both,pitlane-light-pulse 3.4s 1.6s ease-in-out infinite}
+.pitlane-offer.is-entered .pitlane-lights span:nth-child(2){animation-delay:.16s,1.6s}
+.pitlane-offer.is-entered .pitlane-lights span:nth-child(3){animation-delay:.32s,1.6s}
+.pitlane-offer.is-entered .pitlane-lights span:nth-child(4){animation-delay:.48s,1.6s}
+.pitlane-offer.is-entered .pitlane-lights span:nth-child(5){animation-delay:.64s,1.6s}
 .pitlane-copy{position:relative;z-index:2;opacity:0;transform:translateX(-26px) skewX(-5deg);filter:blur(5px);transition:transform .75s cubic-bezier(.2,.9,.2,1),opacity .75s cubic-bezier(.2,.9,.2,1),filter .75s cubic-bezier(.2,.9,.2,1)}
 .pitlane-offer.is-entered .pitlane-copy{opacity:1;transform:translateX(0) skewX(0);filter:blur(0)}
 .pitlane-eyebrow{font-size:9px;letter-spacing:2.8px;font-weight:800;color:#ef716a}
@@ -84,6 +84,9 @@
 .pitlane-review-person time{margin-left:auto;color:#858080;font-size:9px;white-space:nowrap}
 .pitlane-verified{color:#8fc69b;font-size:8px;font-weight:800;letter-spacing:.7px}
 .pitlane-review-card .pitlane-stars{margin-top:10px}
+.pitlane-star{transform-origin:center;opacity:.55}
+.pitlane-review-card.is-visible .pitlane-star,.pitlane-rating-summary.is-visible .pitlane-star{animation:pitlane-star-fill .32s cubic-bezier(.2,.9,.2,1) both}
+.pitlane-star:nth-child(2){animation-delay:.08s}.pitlane-star:nth-child(3){animation-delay:.16s}.pitlane-star:nth-child(4){animation-delay:.24s}.pitlane-star:nth-child(5){animation-delay:.32s}
 .pitlane-review-card blockquote{display:-webkit-box;margin:9px 0 8px;overflow:hidden;color:#c5c0be;font-size:11px;line-height:1.6;-webkit-box-orient:vertical;-webkit-line-clamp:4}
 .pitlane-review-card blockquote.is-expanded{display:block;overflow:visible}
 .pitlane-read-more{padding:0;border:0;background:transparent;color:#ed7770;font-size:9px;font-weight:800;letter-spacing:.8px;cursor:pointer}
@@ -101,6 +104,7 @@
 @keyframes pitlane-start-light{0%,75%{opacity:.18;transform:scale(.82)}18%,58%{opacity:1;transform:scale(1.12)}100%{opacity:.28;transform:scale(.92)}}
 @keyframes pitlane-light-pulse{0%,100%{opacity:.25}50%{opacity:.55}}
 @keyframes pitlane-digit-in{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pitlane-star-fill{to{opacity:1;transform:scale(1)}}
 @keyframes pitlane-skeleton{to{background-position:-200% 0}}
 @media(hover:hover){
  .pitlane-offer:hover{box-shadow:0 0 32px rgba(220,20,30,.38),inset 0 0 36px rgba(230,59,53,.06)}
@@ -156,7 +160,7 @@
  .pitlane-offer.is-entered .pitlane-lights span{animation:none;opacity:.4}
  .pitlane-copy,.pitlane-actions,.pitlane-rating-summary,.pitlane-review-card{opacity:1;filter:none;transform:none;transition:none}
  .pitlane-offer:after{display:none}
- .pitlane-time-tile b{animation:none}
+ .pitlane-time-tile b,.pitlane-star{animation:none!important}
  .pitlane-distribution-row>i>b{transition:none}
  .pitlane-review-card:hover{transform:none}
 }
