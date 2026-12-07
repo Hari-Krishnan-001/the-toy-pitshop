@@ -5,7 +5,6 @@ import { SiteFooter } from './components/SiteFooter'
 import { FeaturedProducts } from './components/FeaturedProducts'
 import { NewArrivals } from './components/NewArrivals'
 import { OfferBanner } from './components/OfferBanner'
-import { NewsletterSignup } from './components/NewsletterSignup'
 import { useHomeData } from './hooks/useHomeData'
 
 export default function App() {
@@ -39,8 +38,6 @@ export default function App() {
       </section>
 
       <OfferBanner />
-
-      <NewsletterSignup />
     </main>
     <SiteFooter />
   </div>
