@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react'
+import { ArrowRight, Mail } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import { SiteHeader } from './components/SiteHeader'
 import { HeroShowcase } from './components/HeroShowcase'
@@ -10,9 +10,6 @@ import { OfferBanner } from './components/OfferBanner'
 import { CustomerReviews } from './components/CustomerReviews'
 import { useHomeData } from './hooks/useHomeData'
 
-function SectionHeading({ title, link }: { title: string; link?: string }) {
-  return <div className="section-heading"><h2>{title}</h2>{link && <a className="text-link" href={link}>VIEW ALL <ArrowUpRight size={15} /></a>}</div>
-}
 export default function App() {
   const { categories, featured, newArrivals, loading, error, demoMode } = useHomeData()
   const [newsletterStatus, setNewsletterStatus] = useState('')
