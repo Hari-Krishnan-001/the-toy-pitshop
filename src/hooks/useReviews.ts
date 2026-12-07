@@ -38,6 +38,40 @@ export function useReviews() {
         return
       }
       try {
+        // Prefer the optional safe public view (no user IDs, emails, or private profile fields).
+        const publicView = await supabase.from('product_reviews_public')
+          .select('id,display_name,product_id,rating,review,created_at,product_name,product_slug,verified_buyer')
+          .order('created_at', { ascending: false })
+        if (!publicView.error) {
+          const publicRows = publicView.data ?? []
+          const distribution = { ...EMPTY }
+          let total = 0
+          const normalized: HomeReview[] = publicRows.map(row => {
+            const rating = Math.max(1, Math.min(5, Number(row.rating) || 1))
+            distribution[rating as keyof typeof distribution] += 1
+            total += rating
+            return {
+              id: row.id,
+              name: row.display_name || 'Customer',
+              rating,
+              review: row.review ?? '',
+              createdAt: row.created_at,
+              productName: row.product_name ?? null,
+              productSlug: row.product_slug ?? null,
+              verifiedBuyer: row.verified_buyer === true,
+            }
+          })
+          if (active) setState({
+            reviews: normalized.slice(0, 6),
+            average: normalized.length ? total / normalized.length : 0,
+            count: normalized.length,
+            distribution,
+            loading: false,
+            error: false,
+          })
+          return
+        }
+
         // The existing live schema is product_reviews, not reviews. Only approved records are public.
         const { data: rows, error } = await supabase.from('product_reviews')
           .select('id,user_id,product_id,rating,review,created_at')
