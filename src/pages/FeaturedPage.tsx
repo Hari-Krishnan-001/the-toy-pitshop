@@ -437,25 +437,7 @@ export function FeaturedPage() {
     }
   }, [])
 
-  useEffect(() => {
-    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
-    const script = document.querySelector<HTMLScriptElement>('script[data-featured-page="true"]')
-    if (script) {
-      const realProducts = products.filter(product => !product.demo).slice(0, visibleCount)
-      script.textContent = realProducts.length ? JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'ItemList',
-        name: 'Featured Products — The Toy Pitshop',
-        itemListElement: realProducts.map((product, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          url: `${window.location.origin}/products/${product.slug}`,
-          name: product.name,
-        })),
-      }) : ''
-    }
-    if (description && error) description.content = 'Featured products are temporarily unavailable. Please try again.'
-  }, [products, visibleCount, error])
+
 
   useEffect(() => {
     if (!heroActive || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -501,6 +483,26 @@ export function FeaturedPage() {
       return (a.featuredOrder ?? Number.MAX_SAFE_INTEGER) - (b.featuredOrder ?? Number.MAX_SAFE_INTEGER) || b.createdAt.localeCompare(a.createdAt)
     })
   }, [products, filters])
+
+  useEffect(() => {
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    const script = document.querySelector<HTMLScriptElement>('script[data-featured-page="true"]')
+    if (script) {
+      const realProducts = filteredProducts.filter(product => !product.demo).slice(0, visibleCount)
+      script.textContent = realProducts.length ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Featured Products — The Toy Pitshop',
+        itemListElement: realProducts.map((product, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: `${window.location.origin}/products/${product.slug}`,
+          name: product.name,
+        })),
+      }) : ''
+    }
+    if (description && error) description.content = 'Featured products are temporarily unavailable. Please try again.'
+  }, [products, visibleCount, error])
 
   useEffect(() => { setVisibleCount(12) }, [filters])
   useEffect(() => { writeFiltersToUrl(filters, true) }, []) // Keep the initial query intact; state changes are pushed below.
