@@ -228,7 +228,7 @@ export function FeaturedProducts({ products, loading, error, demoMode }: {
     <section ref={sectionRef} className={`home-section home-featured featured-products ${visible ? 'is-visible' : ''}`} aria-labelledby="featured-products-title">
       <div className="featured-products__heading">
         <h2 id="featured-products-title"><span className="featured-products__slash" aria-hidden="true" />FEATURED PRODUCTS</h2>
-        <a className="featured-products__view-all" href="/shop?filter=featured">VIEW ALL <ArrowUpRight size={15} /></a>
+        <a className="featured-products__view-all" href="/featured">VIEW ALL <ArrowUpRight size={15} /></a>
       </div>
 
       <div className="featured-products__filters" role="tablist" aria-label="Filter featured products">
