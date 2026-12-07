@@ -123,7 +123,7 @@ export function SiteFooter() {
           </svg>
         </div>
 
-        <div className="site-footer__grid">
+        <div className={`site-footer__grid ${footerSections.length === 1 ? "site-footer__grid--compact" : ""}`}>
           <section className="site-footer__column site-footer__brand">
             <a href="/" className="site-footer__logo" aria-label="The Toy Pitshop home">
               <img src="/assets/login%20page%20logo.webp" alt="The Toy Pitshop" />
