@@ -99,44 +99,32 @@ function writeFiltersToUrl(filters: Filters, replace = false) {
   else window.history.pushState(null, '', nextUrl)
 }
 
-function getImageList(value: unknown): string[] {
-  if (Array.isArray(value)) return value.filter((item): item is string => typeof item === 'string' && item.length > 0)
-  if (typeof value === 'string') {
-    try {
-      const parsed: unknown = JSON.parse(value)
-      if (Array.isArray(parsed)) return parsed.filter((item): item is string => typeof item === 'string')
-    } catch {
-      return value.startsWith('http') ? [value] : []
-    }
-  }
-  if (value && typeof value === 'object') {
-    return Object.values(value as Record<string, unknown>).filter((item): item is string => typeof item === 'string' && item.startsWith('http'))
-  }
-  return []
-}
-
 function mapProduct(row: Record<string, unknown>): ProductRecord {
-  const images = getImageList(row.images)
-  const thumbnail = typeof row.thumbnail_url === 'string' ? row.thumbnail_url : null
-  const image = thumbnail || images[0] || (typeof row.image_url === 'string' ? row.image_url : null)
-  const categoryText = String(row.category ?? '').toLowerCase()
-  const stock = Number(row.stock_count ?? row.stock_quantity ?? 0)
+  const category = row.category && typeof row.category === 'object'
+    ? row.category as Record<string, unknown>
+    : {}
+  const brand = row.brand && typeof row.brand === 'object'
+    ? row.brand as Record<string, unknown>
+    : {}
+  const image = typeof row.image_url === 'string' ? row.image_url : null
+  const categoryText = String(category.slug ?? category.name ?? '').toLowerCase()
+  const stock = Number(row.stock_quantity ?? 0)
   return {
     id: String(row.id),
     name: String(row.name ?? 'Untitled product'),
     slug: String(row.slug ?? row.id),
-    brand: String(row.brand ?? 'THE TOY PITSHOP'),
+    brand: typeof brand.name === 'string' ? brand.name : 'THE TOY PITSHOP',
     category: categoryText.includes('rc') || categoryText.includes('remote') ? 'RC' : 'DIE-CAST',
     scale: typeof row.scale === 'string' ? row.scale : null,
     price: Number(row.price ?? 0),
     currency: typeof row.currency === 'string' ? row.currency : 'INR',
     image,
-    images: image ? [image, ...images.filter(item => item !== image)] : images,
-    description: String(row.description ?? row.short_description ?? ''),
+    images: image ? [image] : [],
+    description: String(row.short_description ?? ''),
     stock: Number.isFinite(stock) ? stock : 0,
     isNew: row.is_new_arrival === true,
     createdAt: String(row.created_at ?? ''),
-    featuredOrder: typeof row.featured_order === 'number' ? row.featured_order : null,
+    featuredOrder: null,
   }
 }
 
@@ -389,13 +377,15 @@ export function FeaturedPage() {
     try {
       const { data, error: requestError } = await supabase
         .from('products')
-        .select('*')
+        .select('id,name,slug,short_description,price,currency,image_url,scale,is_featured,is_new_arrival,stock_quantity,created_at,brand:brands(name),category:categories(name,slug)')
         .eq('is_active', true)
+        .eq('status', 'published')
+        .is('deleted_at', null)
+        .eq('is_featured', true)
         .order('created_at', { ascending: false })
         .limit(500)
       if (requestError) throw requestError
-      const featuredRows = (data ?? []).filter((row: Record<string, unknown>) => String(row.type ?? '').toLowerCase() === 'featured')
-      setProducts(featuredRows.map((row: Record<string, unknown>) => mapProduct(row)))
+      setProducts((data ?? []).map((row: Record<string, unknown>) => mapProduct(row)))
     } catch (requestError) {
       console.error('[Toy Pitshop] Featured catalogue request failed:', requestError)
       setProducts([])
@@ -414,6 +404,7 @@ export function FeaturedPage() {
   }, [])
 
   useEffect(() => {
+    const originalTitle = document.title
     document.title = 'Featured Products | The Toy Pitshop'
     let description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     const originalDescription = description?.content
@@ -428,7 +419,7 @@ export function FeaturedPage() {
     script.dataset.featuredPage = 'true'
     document.head.appendChild(script)
     return () => {
-      document.title = 'The Toy Pitshop — Collect the thrill'
+      document.title = originalTitle
       if (description) {
         if (originalDescription !== undefined) description.content = originalDescription
         else description.remove()
@@ -502,7 +493,7 @@ export function FeaturedPage() {
       }) : ''
     }
     if (description && error) description.content = 'Featured products are temporarily unavailable. Please try again.'
-  }, [products, visibleCount, error])
+  }, [filteredProducts, visibleCount, error])
 
   useEffect(() => { setVisibleCount(12) }, [filters])
   useEffect(() => { writeFiltersToUrl(filters, true) }, []) // Keep the initial query intact; state changes are pushed below.
@@ -573,7 +564,7 @@ export function FeaturedPage() {
             <span className="featured-page-eyebrow">THE TOY PITSHOP / CURATED COLLECTION</span>
             <h1 id="featured-page-title"><span className="featured-page-title-mask"><span>FEATURED <em>PRODUCTS.</em></span></span></h1>
             <p>Standout models, collector favourites and machines worth a closer look.</p>
-            <div className="featured-page-live-count" aria-live="polite"><span className="featured-page-live-dot" /> <strong>{animatedCount}</strong> <span>FEATURED MODELS IN THE GARAGE</span></div>
+            <div className="featured-page-live-count" aria-live="off"><span className="featured-page-live-dot" /> <strong>{animatedCount}</strong> <span>FEATURED MODELS IN THE GARAGE</span></div>
           </div>
           <div className="featured-page-gauge" aria-hidden="true">
             <svg viewBox="0 0 220 132" role="img">
