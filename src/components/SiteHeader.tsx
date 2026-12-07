@@ -14,18 +14,19 @@ export function SiteHeader() {
   const accountMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!supabase) return
+    const client = supabase
+    if (!client) return
     let active = true
-    const syncAccountRole = async (session: Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']) => {
+    const syncAccountRole = async (session: { user: { id: string } } | null) => {
       if (!active) return
       setIsSignedIn(Boolean(session))
       setIsAdmin(false)
       if (!session) return
-      const { data, error } = await supabase.rpc('is_admin')
+      const { data, error } = await client.rpc('is_admin')
       if (active) setIsAdmin(!error && data === true)
     }
-    supabase.auth.getSession().then(({ data }) => { void syncAccountRole(data.session) })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    client.auth.getSession().then(({ data }) => { void syncAccountRole(data.session) })
+    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
       void syncAccountRole(session)
     })
     return () => { active = false; subscription.unsubscribe() }
