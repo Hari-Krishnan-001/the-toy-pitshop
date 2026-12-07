@@ -25,7 +25,8 @@ const footerLinks: FooterLink[] = [
 const footerSections = [
   { key: 'shop', title: 'SHOP', links: footerLinks.filter(link => link.section === 'shop') },
   { key: 'support', title: 'SUPPORT', links: footerLinks.filter(link => link.section === 'support') },
-]
+].filter(section => section.links.some(link => link.enabled))
+
 const legalFooterLinks = footerLinks.filter(link => link.section === 'legal' && link.enabled)
 
 // Add only verified social profile URLs. Empty by default, so no icons render.
@@ -146,7 +147,6 @@ export function SiteFooter() {
               </h3>
               <div id={`site-footer-${section.key}`} hidden={mobile && !expanded}>
                 {section.links.some(link => link.enabled) && <FooterLinkList links={section.links} label={section.title + ' links'} />}
-                {section.key === 'support' && !section.links.some(link => link.enabled) && <p className="site-footer__coming-soon">Support pages coming soon.</p>}
               </div>
             </section>
           })}
