@@ -115,12 +115,7 @@ export function SiteFooter() {
       <footer className={`site-footer site-footer--pitstop ${revealed ? 'is-revealed' : ''}`} ref={footerRef}>
         <div className="site-footer__race-line" aria-hidden="true">
           <span className="site-footer__race-track" />
-          <svg className="site-footer__race-car" viewBox="0 0 64 28">
-            <path d="M5 17h5l6-8c1-2 3-3 5-3h18c3 0 5 1 7 3l7 8h5c2 0 3 2 3 4v2H3v-2c0-2 1-4 2-4Z" fill="currentColor" />
-            <path d="m19 8-5 7h16V8H19Zm14 0v7h15l-6-6c-1-1-3-1-5-1h-4Z" fill="#111" />
-            <circle cx="16" cy="23" r="4" fill="#090909" stroke="currentColor" strokeWidth="1.5" />
-            <circle cx="48" cy="23" r="4" fill="#090909" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
+          <img className="site-footer__race-car" src="/assets/Car.webp" alt="" />
         </div>
 
         <div className={`site-footer__grid ${footerSections.length === 1 ? "site-footer__grid--compact" : ""}`}>
