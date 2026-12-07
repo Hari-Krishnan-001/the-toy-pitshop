@@ -1,24 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCartCount } from '../lib/storefront'
 import { supabase } from '../lib/supabase'
-import { ChevronDown, Headphones, Heart, LogOut, MapPin, Menu, Package, Search, ShoppingCart, UserRound, X } from 'lucide-react'
+import { ChevronDown, Headphones, Heart, LayoutDashboard, LogOut, MapPin, Menu, Package, Search, ShieldCheck, ShoppingCart, UserRound, X } from 'lucide-react'
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [supportOpen, setSupportOpen] = useState(false)
   const [isSignedIn, setIsSignedIn] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
   const [cartCount, setCartCount] = useState(getCartCount)
   const [cartBump, setCartBump] = useState(false)
   const accountMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!supabase) return
-    supabase.auth.getSession().then(({ data }) => setIsSignedIn(Boolean(data.session)))
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    let active = true
+    const syncAccountRole = async (session: Awaited<ReturnType<typeof supabase.auth.getSession>>['data']['session']) => {
+      if (!active) return
       setIsSignedIn(Boolean(session))
+      setIsAdmin(false)
+      if (!session) return
+      const { data, error } = await supabase.rpc('is_admin')
+      if (active) setIsAdmin(!error && data === true)
+    }
+    supabase.auth.getSession().then(({ data }) => { void syncAccountRole(data.session) })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      void syncAccountRole(session)
     })
-    return () => subscription.unsubscribe()
+    return () => { active = false; subscription.unsubscribe() }
   }, [])
 
   useEffect(() => {
@@ -83,6 +93,7 @@ export function SiteHeader() {
           {accountOpen && <div className="account-dropdown" role="menu">
             <div className="account-dropdown-heading"><span>{isSignedIn ? 'WELCOME BACK' : 'YOUR ACCOUNT'}</span><strong>{isSignedIn ? 'Manage your collection' : 'Sign in for the full experience'}</strong></div>
             <a role="menuitem" href="/profile" onClick={() => setAccountOpen(false)}><UserRound/><span>My Profile</span></a>
+            {isAdmin && <a className="account-admin-link" role="menuitem" href="/admin" onClick={() => setAccountOpen(false)}><ShieldCheck/><span>Admin Dashboard</span></a>}
             <a role="menuitem" href="/orders" onClick={() => setAccountOpen(false)}><Package/><span>My Orders</span></a>
             <a role="menuitem" href="/wishlist" onClick={() => setAccountOpen(false)}><Heart/><span>Wishlist</span></a>
             <a role="menuitem" href="/addresses" onClick={() => setAccountOpen(false)}><MapPin/><span>Saved Addresses</span></a>
