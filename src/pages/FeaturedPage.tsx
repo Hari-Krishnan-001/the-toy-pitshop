@@ -583,8 +583,8 @@ export function FeaturedPage() {
 
         <section className="featured-page-catalogue" aria-label="Featured product catalogue">
           <div className="featured-page-toolbar">
-            <div className="featured-page-tabs" role="tablist" aria-label="Product category">
-              {(['all', 'die-cast', 'rc', 'new'] as CategoryFilter[]).map(category => <button key={category} type="button" role="tab" aria-selected={filters.category === category} className={filters.category === category ? 'is-active' : ''} onClick={() => updateFilters({ category })}>{category === 'all' ? 'ALL' : category === 'rc' ? 'RC' : category.toUpperCase()}</button>)}
+            <div className="featured-page-tabs" role="group" aria-label="Product category">
+              {(['all', 'die-cast', 'rc', 'new'] as CategoryFilter[]).map(category => <button key={category} type="button" aria-pressed={filters.category === category} className={filters.category === category ? 'is-active' : ''} onClick={() => updateFilters({ category })}>{category === 'all' ? 'ALL' : category === 'rc' ? 'RC' : category.toUpperCase()}</button>)}
               <span className="featured-page-tab-indicator" style={{ '--featured-page-tab-index': ['all', 'die-cast', 'rc', 'new'].indexOf(filters.category) } as React.CSSProperties} />
             </div>
             <label className="featured-page-sort"><ArrowDownUp size={14} /><span className="featured-page-sr-only">Sort products</span><select value={filters.sort} onChange={event => updateFilters({ sort: event.target.value as SortOption })}><option value="featured">Featured</option><option value="newest">Newest</option><option value="price-asc">Price low to high</option><option value="price-desc">Price high to low</option><option value="name">Name A-Z</option></select><ChevronDown size={13} /></label>
