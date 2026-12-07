@@ -103,13 +103,13 @@ export function useReviews() {
             const { data: lines, error: lineError } = await supabase.from('order_items')
               .select('order_id,product_id').in('order_id', orderIds)
             if (lineError) throw lineError
-            const ownerByOrder = new Map((orders ?? []).map(row => [row.id, row.customer_id]))
+            const ownerByOrder = new Map((orders ?? []).map(row => [row.id, row.customer_id] as const))
             verified = new Set((lines ?? []).map(line => ownerByOrder.get(line.order_id) + ':' + line.product_id))
           }
         }
 
-        const names = new Map((profiles.data ?? []).map(row => [row.id, row.full_name]))
-        const productMap = new Map((products.data ?? []).map(row => [row.id, row]))
+        const names = new Map((profiles.data ?? []).map(row => [row.id, row.full_name] as const))
+        const productMap = new Map((products.data ?? []).map(row => [row.id, row] as const))
         const normalized: HomeReview[] = items.map(row => {
           const product = productMap.get(row.product_id)
           return {
