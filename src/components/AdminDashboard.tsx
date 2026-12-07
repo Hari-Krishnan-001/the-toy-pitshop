@@ -103,7 +103,7 @@ function OrdersView({page,orders,statuses,search,setSearch,updateStatus,saving}:
       <td>{money(Number(order.total_amount||0))}</td>
       <td><span className={'admin-payment-badge '+(order.payment_status==='paid'?'paid':'')}>{order.payment_status||'Unknown'}</span></td>
       <td><span className="admin-order-status">{order.order_statuses?.status_name||'Unassigned'}</span></td>
-      <td><AdminDropdown className="admin-status-dropdown" value={currentStatus} disabled={saving||statuses.length===0} placeholder="Select status" options={statuses.filter(s=>s.is_active).map(status=>({value:status.id,label:status.status_name}))} onChange={value=>{if(value&&value!==currentStatus)updateStatus(order.id,value)}}/></td>>
+      <td><AdminDropdown className="admin-status-dropdown" value={currentStatus} disabled={saving||statuses.length===0} placeholder="Select status" options={statuses.filter(s=>s.is_active).map(status=>({value:status.id,label:status.status_name}))} onChange={value=>{if(value&&value!==currentStatus)updateStatus(order.id,value)}}/></td>
      </tr>
     })}</tbody></table></div>
   }
