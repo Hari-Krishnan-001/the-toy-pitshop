@@ -7,6 +7,7 @@ import { StorefrontSessionGate } from './components/StorefrontSessionGate'
 import { OrderAccessPage } from './components/OrderAccessPage'
 import { AdminDashboard } from './components/AdminDashboard'
 import './styles.css'
+import './home-offer-reviews.css'
 import './auth.css'
 
 const path = window.location.pathname
