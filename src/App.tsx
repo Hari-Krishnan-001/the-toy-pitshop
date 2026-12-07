@@ -6,6 +6,8 @@ import { HeroShowcase } from './components/HeroShowcase'
 import { SiteFooter } from './components/SiteFooter'
 import { FeaturedProducts } from './components/FeaturedProducts'
 import { NewArrivals } from './components/NewArrivals'
+import { OfferBanner } from './components/OfferBanner'
+import { CustomerReviews } from './components/CustomerReviews'
 import { useHomeData } from './hooks/useHomeData'
 
 function SectionHeading({ title, link }: { title: string; link?: string }) {
@@ -41,21 +43,9 @@ export default function App() {
 
       <NewArrivals products={newArrivals} loading={loading} error={error} demoMode={demoMode} />
 
-      <section className="offer-banner">
-        <div className="offer-checker" />
-        <div className="offer-copy"><span>LIMITED TIME OFFER</span><h2>UP TO <em>20% OFF</em></h2><p>ON SELECT DIE-CAST & RC CARS</p></div>
-        <div className="offer-car-mark">PIT<br/>LANE</div>
-        <a href="/shop" className="button button-primary">SHOP THE COLLECTION <ArrowRight size={15}/></a>
-      </section>
+      <OfferBanner />
 
-      <section className="home-reviews">
-        <SectionHeading title="▰ CUSTOMER REVIEWS"/>
-        <div className="review-grid">
-          <article><div className="review-person"><span>R</span><b>Collector community</b></div><div className="review-stars">★★★★★</div><p>Discover detailed die-cast models and RC cars made for enthusiasts and collectors.</p><small>THE TOY PITSHOP</small></article>
-          <article><div className="review-person"><span>A</span><b>Model enthusiasts</b></div><div className="review-stars">★★★★★</div><p>Explore a growing collection of iconic machines, scale models and hobby favourites.</p><small>THE TOY PITSHOP</small></article>
-          <article><div className="review-person"><span>M</span><b>RC fans</b></div><div className="review-stars">★★★★★</div><p>Find your next favourite model and bring a little more excitement to your collection.</p><small>THE TOY PITSHOP</small></article>
-        </div>
-      </section>
+      <CustomerReviews />
 
       <section className="newsletter-section">
         <div className="newsletter-title"><Mail/><div><h2>STAY IN THE <em>PIT LANE</em></h2><p>Get updates on new arrivals, exclusive deals and special offers.</p></div></div>
