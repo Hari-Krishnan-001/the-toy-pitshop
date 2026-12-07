@@ -279,10 +279,14 @@
   .featured-page-shell .featured-page-gauge-needle { transform: rotate(0); }
   .featured-page-shell .featured-page-grid-wrap::before,.featured-page-shell .featured-page-flight { display: none; }
   .featured-page-shell .featured-page-card,
+  .featured-page-shell .featured-page-card.is-revealed,
   .featured-page-shell .featured-page-card:hover { animation: none; transform: none; filter: none; opacity: 1; }
   .featured-page-shell .featured-page-card *,
   .featured-page-shell .featured-page-card *::before,
   .featured-page-shell .featured-page-card *::after { animation: none; transition: none; }
-  .featured-page-shell .featured-page-card:hover .featured-card__image { transform: none; }
+  .featured-page-shell .featured-page-card:hover .featured-card__image,
+  .featured-page-shell .featured-page-card:hover .featured-card__image-cta,
+  .featured-page-shell .featured-page-card:hover .featured-card__wishlist { transform: none; }
+  .featured-page-shell .featured-page-card:hover .featured-card__media::after { animation: none; opacity: 0; }
   .featured-page-shell .featured-page-card .featured-card__wishlist.is-active svg { animation: none; }
 }
