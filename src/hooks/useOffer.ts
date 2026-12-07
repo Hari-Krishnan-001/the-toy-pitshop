@@ -18,12 +18,12 @@ const LOCAL_OFFER_CONFIG: OfferData = {
   title: 'UP TO',
   subtitle: 'ON SELECT DIE-CAST & RC CARS',
   discountText: '20%',
-  code: 'PITLANE20',
+  code: null,
   ctaLabel: 'SHOP THE COLLECTION',
-  ctaHref: '/shop',
+  ctaHref: '/',
   endsAt: null,
   imageUrl: null,
-  isActive: true,
+  isActive: false,
 }
 
 function withExpiry(offer: OfferData): OfferData {

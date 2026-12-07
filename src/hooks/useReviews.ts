@@ -22,12 +22,6 @@ interface ReviewsState {
 const EMPTY = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }
 const INITIAL: ReviewsState = { reviews: [], average: 0, count: 0, distribution: EMPTY, loading: true, error: false }
 
-function safeName(value: string | null | undefined) {
-  const parts = (value ?? '').trim().split(/\s+/).filter(Boolean)
-  if (!parts.length) return 'Customer'
-  return parts.length > 1 ? parts[0] + ' ' + parts[parts.length - 1][0].toUpperCase() + '.' : parts[0]
-}
-
 export function useReviews() {
   const [state, setState] = useState<ReviewsState>(INITIAL)
   useEffect(() => {
@@ -83,44 +77,24 @@ export function useReviews() {
           return
         }
 
-        const userIds = [...new Set(items.map(row => row.user_id))]
         const productIds = [...new Set(items.map(row => row.product_id))]
-        const [profiles, products, statuses] = await Promise.all([
-          supabase.from('profiles').select('id,full_name').in('id', userIds),
-          supabase.from('products').select('id,name,slug').in('id', productIds),
-          supabase.from('order_statuses').select('id').eq('status_code', 'delivered'),
-        ])
-        if (profiles.error || products.error || statuses.error) throw profiles.error ?? products.error ?? statuses.error
-
-        let verified = new Set<string>()
-        const statusIds = (statuses.data ?? []).map(row => row.id)
-        if (statusIds.length) {
-          const { data: orders, error: orderError } = await supabase.from('orders')
-            .select('id,customer_id').in('customer_id', userIds).in('status_id', statusIds)
-          if (orderError) throw orderError
-          const orderIds = (orders ?? []).map(row => row.id)
-          if (orderIds.length) {
-            const { data: lines, error: lineError } = await supabase.from('order_items')
-              .select('order_id,product_id').in('order_id', orderIds)
-            if (lineError) throw lineError
-            const ownerByOrder = new Map((orders ?? []).map(row => [row.id, row.customer_id] as const))
-            verified = new Set((lines ?? []).map(line => ownerByOrder.get(line.order_id) + ':' + line.product_id))
-          }
-        }
-
-        const names = new Map((profiles.data ?? []).map(row => [row.id, row.full_name] as const))
+        const { data: products, error: productsError } = await supabase.from('products')
+          .select('id,name,slug').in('id', productIds)
+        if (productsError) throw productsError
+        // Without the safe public view, never infer identity or buyer verification from private tables.
+        const names = new Map<string, string>()
         const productMap = new Map((products.data ?? []).map(row => [row.id, row] as const))
         const normalized: HomeReview[] = items.map(row => {
           const product = productMap.get(row.product_id)
           return {
             id: row.id,
-            name: safeName(names.get(row.user_id)),
+            name: 'Customer',
             rating: Math.max(1, Math.min(5, Number(row.rating) || 1)),
             review: row.review ?? '',
             createdAt: row.created_at,
             productName: product?.name ?? null,
             productSlug: product?.slug ?? null,
-            verifiedBuyer: verified.has(row.user_id + ':' + row.product_id),
+            verifiedBuyer: false,
           }
         })
         const distribution = { ...EMPTY }

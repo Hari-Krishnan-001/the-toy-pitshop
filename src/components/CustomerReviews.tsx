@@ -53,7 +53,6 @@ export function CustomerReviews() {
   return <section ref={sectionRef} className="home-reviews pitlane-reviews" aria-labelledby="customer-reviews-title">
     <div className="section-heading pitlane-reviews-heading">
       <h2 id="customer-reviews-title" className="pitlane-section-title">CUSTOMER REVIEWS</h2>
-      <a className="text-link" href="/reviews">VIEW ALL <ArrowUpRight size={15} /></a>
     </div>
     {data.loading ? <div className="pitlane-review-layout"><div className="pitlane-summary-skeleton" /><div className="pitlane-review-skeletons"><span /><span /><span /><span /></div></div>
       : data.error ? <div className="empty-state pitlane-empty"><p>Reviews are temporarily unavailable.</p><small>Please check back in a little while.</small></div>
