@@ -58,3 +58,54 @@
 .admin-field input[type=file]::file-selector-button{margin-right:12px;padding:7px 10px;border:1px solid rgba(237,37,44,.3);border-radius:5px;background:rgba(237,37,44,.1);color:#f0a0a3;font:600 10px 'DM Sans',sans-serif;cursor:pointer}
 .admin-image-preview-grid{display:flex;flex-wrap:wrap;gap:9px}
 .admin-image-preview-grid img{width:72px;height:72px;object-fit:cover;border:1px solid var(--admin-border);border-radius:7px;background:#0b0d0f}
+
+/* Consistent dark custom styling for every admin dropdown */
+.admin-layout select,
+.admin-layout .admin-status-select {
+  appearance: none;
+  -webkit-appearance: none;
+  color-scheme: dark;
+  background-color: #101215;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23e84b50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
+  padding-right: 38px !important;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 7px;
+  color: #f1f2f4;
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.admin-layout select:hover,
+.admin-layout .admin-status-select:hover {
+  border-color: rgba(237,37,44,.48);
+  background-color: #15181c;
+}
+.admin-layout select:focus,
+.admin-layout select:focus-visible,
+.admin-layout .admin-status-select:focus,
+.admin-layout .admin-status-select:focus-visible {
+  outline: none;
+  border-color: rgba(237,37,44,.85);
+  box-shadow: 0 0 0 3px rgba(237,37,44,.12);
+}
+.admin-layout select option,
+.admin-layout .admin-status-select option {
+  background: #171a1f;
+  color: #f1f2f4;
+  padding: 10px;
+}
+.admin-layout select option:checked,
+.admin-layout .admin-status-select option:checked {
+  background: #382023;
+  color: #fff;
+}
+.admin-layout select option:disabled {
+  color: #737b85;
+}
+.admin-layout select:disabled,
+.admin-layout .admin-status-select:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
