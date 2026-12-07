@@ -362,7 +362,7 @@ export function FeaturedPage() {
   const [loadingMore, setLoadingMore] = useState(false)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const [quickView, setQuickView] = useState<ProductRecord | null>(null)
-  const [quickViewTrigger, setQuickViewTrigger] = useState<HTMLElement | null>(null)
+  const quickViewTriggerRef = useRef<HTMLElement | null>(null)
   const [toast, setToast] = useState('')
   const [cursorSpot, setCursorSpot] = useState({ x: 50, y: 50 })
   const [animatedCount, setAnimatedCount] = useState(0)
@@ -506,15 +506,13 @@ export function FeaturedPage() {
   useEffect(() => { writeFiltersToUrl(filters, true) }, []) // Keep the initial query intact; state changes are pushed below.
 
   function updateFilters(next: Partial<Filters>) {
-    setFilters(current => {
-      const updated = { ...current, ...next }
-      writeFiltersToUrl(updated)
-      return updated
-    })
+    const updated = { ...filters, ...next }
+    setFilters(updated)
+    writeFiltersToUrl(updated)
   }
 
   function clearFilters() {
-    const cleared = { ...DEFAULT_FILTERS, demo: undefined } as Filters
+    const cleared = { ...DEFAULT_FILTERS }
     setFilters(cleared)
     writeFiltersToUrl(cleared)
     setMobileFiltersOpen(false)
@@ -527,14 +525,11 @@ export function FeaturedPage() {
   }
 
   function openQuickView(product: ProductRecord, trigger: HTMLElement) {
-    setQuickViewTrigger(trigger)
+    quickViewTriggerRef.current = trigger
     setQuickView(product)
   }
 
-  function resetQuickView() {
-    setQuickView(null)
-    window.setTimeout(() => quickViewTrigger?.focus(), 0)
-  }
+  const resetQuickView = useCallback(() => setQuickView(null), [])
 
   function loadMore() {
     setLoadingMore(true)
@@ -574,7 +569,7 @@ export function FeaturedPage() {
           <div className="featured-page-speed-lines" aria-hidden="true"><i /><i /><i /><i /><i /></div>
           <div className="featured-page-hero-copy">
             <span className="featured-page-eyebrow">THE TOY PITSHOP / CURATED COLLECTION</span>
-            <h1 id="featured-page-title"><span>FEATURED</span> <em>PRODUCTS.</em></h1>
+            <h1 id="featured-page-title"><span className="featured-page-title-mask"><span>FEATURED <em>PRODUCTS.</em></span></span></h1>
             <p>Standout models, collector favourites and machines worth a closer look.</p>
             <div className="featured-page-live-count" aria-live="polite"><span className="featured-page-live-dot" /> <strong>{animatedCount}</strong> <span>FEATURED MODELS IN THE GARAGE</span></div>
           </div>
@@ -626,7 +621,7 @@ export function FeaturedPage() {
               <div className="featured-page-section-heading featured-page-grid-heading"><span>02 / THE FULL LINE-UP</span><h2>THE <em>COLLECTION.</em></h2></div>
               <div ref={gridRef} className="featured-page-grid-wrap" onPointerMove={event => { if (event.pointerType !== 'mouse' || window.matchMedia('(max-width: 760px)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; const rect = event.currentTarget.getBoundingClientRect(); setCursorSpot({ x: ((event.clientX - rect.left) / rect.width) * 100, y: ((event.clientY - rect.top) / rect.height) * 100 }) }}>
                 <div className={`featured-page-grid ${filters.view === 'list' ? 'featured-page-grid--list' : ''}`} style={{ '--featured-page-spot-x': `${cursorSpot.x}%`, '--featured-page-spot-y': `${cursorSpot.y}%` } as React.CSSProperties}>
-                  {visibleProducts.map((product, index) => <ProductCardView key={product.id} product={product} index={index} onQuickView={openQuickView} onToast={showToast} />)}
+                  {visibleProducts.filter(product => !(filters.category === 'all' && filters.sort === 'featured' && !filters.brand && !filters.scale && !filters.minPrice && !filters.maxPrice && !filters.inStock && spotlightProducts.some(spotlight => spotlight.id === product.id))).map((product, index) => <ProductCardView key={product.id} product={product} index={index} onQuickView={openQuickView} onToast={showToast} />)}
                   {loadingMore && Array.from({ length: Math.min(4, filteredProducts.length - visibleCount) }).map((_, index) => <ProductSkeleton key={`more-${index}`} />)}
                 </div>
               </div>
@@ -637,7 +632,7 @@ export function FeaturedPage() {
       </main>
       <SiteFooter />
       {mobileFiltersOpen && <div className="featured-page-sheet-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setMobileFiltersOpen(false) }}><section className="featured-page-sheet" role="dialog" aria-modal="true" aria-labelledby="featured-page-sheet-title"><div className="featured-page-sheet-heading"><h2 id="featured-page-sheet-title">FILTER COLLECTION</h2><button type="button" onClick={() => setMobileFiltersOpen(false)} aria-label="Close filters"><X /></button></div>{filterControls()}<button className="featured-page-button" type="button" onClick={() => setMobileFiltersOpen(false)}>SHOW {filteredProducts.length} PRODUCTS</button><button className="featured-page-sheet-clear" type="button" onClick={clearFilters}>CLEAR ALL FILTERS</button></section></div>}
-      {quickView && <QuickView product={quickView} onClose={resetQuickView} onToast={showToast} triggerRef={{ current: quickViewTrigger }} />}
+      {quickView && <QuickView product={quickView} onClose={resetQuickView} onToast={showToast} triggerRef={quickViewTriggerRef} />}
       <div className={`featured-page-toast ${toast ? 'featured-page-toast--visible' : ''}`} role="status" aria-live="polite">{toast}</div>
     </div>
   )
