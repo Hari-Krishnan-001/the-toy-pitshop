@@ -55,13 +55,12 @@ export function NewsletterSignup() {
   const describedBy = validationError ? 'site-footer-newsletter-error' : 'site-footer-newsletter-help'
 
   return (
-    <section className="newsletter-section site-footer-newsletter" aria-labelledby="site-footer-newsletter-title">
+    <section className="newsletter-section site-footer-newsletter" aria-label="Newsletter sign-up">
       <div className="site-footer-newsletter__copy">
         <div className="site-footer-newsletter__icon" aria-hidden="true">
           <svg viewBox="0 0 40 40"><path d="M5 23h5l5-7c1-2 3-3 5-3h9c3 0 5 1 7 4l3 6h2v7H5z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"/><circle cx="13" cy="30" r="3" fill="#151515" stroke="currentColor" strokeWidth="1.7"/><circle cx="33" cy="30" r="3" fill="#151515" stroke="currentColor" strokeWidth="1.7"/></svg>
         </div>
         <div>
-          <h2 id="site-footer-newsletter-title">STAY IN THE <em>PIT LANE</em></h2>
           <p>Get updates on new arrivals, exclusive deals and special offers.</p>
         </div>
       </div>
