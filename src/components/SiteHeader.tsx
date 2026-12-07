@@ -31,7 +31,7 @@ export function SiteHeader() {
       const signedIn = Boolean(session)
       setIsSignedIn(signedIn)
       setIsAdmin(false)
-      Promise.resolve().then(() => checkAdmin(signedIn))
+      window.setTimeout(() => { void checkAdmin(signedIn) }, 0)
     })
     return () => { active = false; subscription.unsubscribe() }
   }, [])
