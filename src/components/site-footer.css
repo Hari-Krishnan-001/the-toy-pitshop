@@ -29,7 +29,7 @@
 .site-footer{position:relative;padding:0 5.2% 22px;background:#080808;overflow:hidden}
 .site-footer__race-line{height:36px;position:relative;display:flex;align-items:center;margin-bottom:46px}
 .site-footer__race-track{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,rgba(230,59,53,.15),var(--red),rgba(230,59,53,.15))}
-.site-footer__race-car{position:absolute;left:0;top:0;width:64px;height:36px;object-fit:contain;object-position:center;transform:translateX(0)}
+.site-footer__race-car{position:absolute;left:0;top:-10px;width:140px;height:56px;object-fit:contain;object-position:center;transform:translateX(0) scaleX(-1)}
 .site-footer.is-revealed .site-footer__race-car{animation:site-footer-drive .9s cubic-bezier(.2,.9,.2,1) .12s both}
 .site-footer__grid{display:grid;grid-template-columns:1.35fr .8fr .9fr 1.15fr;gap:clamp(22px,4vw,58px);padding-bottom:54px}
 .site-footer__grid--compact{grid-template-columns:1.35fr .8fr 1.15fr}
@@ -69,7 +69,7 @@
 .site-footer__progress-track,.site-footer__progress-value{fill:none;stroke-width:1.4}
 .site-footer__progress-track{stroke:#55413f}
 .site-footer__progress-value{stroke:var(--red);stroke-dasharray:119.38;stroke-linecap:round}
-@keyframes site-footer-drive{from{transform:translateX(0)}to{transform:translateX(calc(89.6vw - 64px))}}
+@keyframes site-footer-drive{from{transform:translateX(0) scaleX(-1)}to{transform:translateX(calc(89.6vw - 140px)) scaleX(-1)}}
 @keyframes site-footer-flag-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
 @keyframes site-footer-spin{to{transform:rotate(360deg)}}
 @media(hover:hover){
@@ -119,7 +119,7 @@
 @media(max-width:760px){
  .site-footer.is-revealed .site-footer__race-car{animation-name:site-footer-drive-mobile}
 }
-@keyframes site-footer-drive-mobile{from{transform:translateX(0)}to{transform:translateX(calc(88vw - 64px))}}
+@keyframes site-footer-drive-mobile{from{transform:translateX(0) scaleX(-1)}to{transform:translateX(calc(88vw - 140px)) scaleX(-1)}}
 @media(hover:hover) and (max-width:760px){
  .site-footer__manifesto h2:hover:after{transform:scaleX(0)}
 }
