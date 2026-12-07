@@ -183,7 +183,7 @@ export function FeaturedProducts({ products, loading, error, demoMode }: {
   const catalogue = useMemo(() => {
     if (products.length) {
       return products
-        .filter(product => product.category?.slug === 'die-cast' || product.category?.slug === 'rc-cars')
+        .filter(product => product.is_featured && (product.category?.slug === 'die-cast' || product.category?.slug === 'rc-cars'))
         .slice(0, 8)
         .map(mapFeaturedProduct)
     }
@@ -266,6 +266,47 @@ export function FeaturedProducts({ products, loading, error, demoMode }: {
       )}
 
       <div className={`featured-products__toast ${toast ? 'is-visible' : ''}`} role="status" aria-live="polite">{toast || 'Added to cart'}</div>
+    </section>
+  )
+}
+
+
+export function NormalProducts({ products, loading, error }: {
+  products: Product[]
+  loading: boolean
+  error: string | null
+}) {
+  const { sectionRef, visible } = useSectionReveal()
+  const normalProducts = useMemo(() => products
+    .filter(product => !product.is_featured && (product.category?.slug === 'die-cast' || product.category?.slug === 'rc-cars'))
+    .slice(0, 8)
+    .map(mapFeaturedProduct), [products])
+
+  return (
+    <section ref={sectionRef} className={`home-section home-featured featured-products normal-products ${visible ? 'is-visible' : ''}`} aria-labelledby="normal-products-title">
+      <div className="featured-products__heading">
+        <h2 id="normal-products-title"><span className="featured-products__slash" aria-hidden="true" />THE COLLECTION</h2>
+        <span className="normal-products__eyebrow">STANDARD RELEASES</span>
+      </div>
+
+      {error ? (
+        <div className="featured-products__error-state" role="status">Some catalogue details are temporarily unavailable.</div>
+      ) : loading ? (
+        <ul className="featured-products__grid" aria-label="Loading standard products">
+          {Array.from({ length: 4 }).map((_, index) => <li key={index}><SkeletonCard /></li>)}
+        </ul>
+      ) : normalProducts.length ? (
+        <ul className="featured-products__grid" aria-live="polite">
+          {normalProducts.map((product, index) => (
+            <li key={product.id}><FeaturedProductCard product={product} index={index} revealed={visible} onAdded={() => {}} /></li>
+          ))}
+        </ul>
+      ) : (
+        <div className="empty-state featured-products__empty">
+          <span className="empty-icon" aria-hidden="true">✳</span>
+          <p>More models are coming to the collection soon.</p>
+        </div>
+      )}
     </section>
   )
 }
